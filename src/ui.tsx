@@ -28,12 +28,30 @@ export function StatusBar({ mic }: { mic?: boolean }) {
   );
 }
 
-export function TopBar({ title, onBack, right }: { title: string; onBack?: () => void; right?: ReactNode }) {
+/**
+ * Back as an off-white pill with an outline, so it stands out from the screen behind it. Used on the practice screens
+ * and the three "add to your record" flows. The colours come from the scheme (the card colour and the outline colour);
+ * the outline meets WCAG's 3:1 for controls against the background in every scheme.
+ */
+export function BackPill({ onClick }: { onClick: () => void }) {
+  return (
+    <button data-back-pill onClick={onClick}
+      style={{ background: "var(--c-surface, #fff)", borderColor: "var(--c-outline, #777)" }}
+      className="flex items-center gap-[4px] h-[36px] pl-[8px] pr-[14px] rounded-full border shrink-0 f-m text-[13px] text-[#1a1a1a] shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+      <span data-symbol aria-hidden className="material-symbols-outlined leading-none" style={{ fontSize: 20 }}>arrow_back</span>
+      Back
+    </button>
+  );
+}
+
+/** `pill` shows Back as a BackPill instead of the plain arrow. */
+export function TopBar({ title, onBack, right, pill }: { title: string; onBack?: () => void; right?: ReactNode; pill?: boolean }) {
   return (
     <header className="w-full shrink-0">
       <div className="flex gap-[10px] items-center min-h-[56px] px-[16px] py-[6px] w-full max-w-[560px] mx-auto">
         {/* Back: the keyboard_backspace arrow from Material Symbols, in a 40 px round tap area. */}
-        {onBack && (
+        {onBack && pill && <BackPill onClick={onBack} />}
+        {onBack && !pill && (
           <button onClick={onBack} aria-label="Back" className="flex items-center justify-center size-[40px] -ml-[8px] rounded-full shrink-0 hover:bg-[#ebebeb]">
             <span data-symbol aria-hidden className="material-symbols-outlined text-[24px] leading-none text-[#1a1a1a]">keyboard_backspace</span>
           </button>
@@ -178,7 +196,7 @@ export function CloudDone({ size = 84 }: { size?: number }) {
 export const NAV_HEIGHT = 66;
 
 /** Tabs that use a real icon (Material Symbols name). Every other tab keeps the wireframe square for now. */
-const TAB_ICON: Record<string, string> = { Home: "home", Case: "list_alt", Resources: "volunteer_activism", Settings: "settings" };
+const TAB_ICON: Record<string, string> = { Home: "home", Record: "list_alt", Resources: "volunteer_activism", Settings: "settings" };
 const HIDE_ICON = "exit_to_app";
 
 /** Bottom tab bar. When `onHide` is given a black "Hide" tab (quick exit) is added at the right.

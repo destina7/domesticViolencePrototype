@@ -181,7 +181,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-on-inverse: #F5F1EA;
 }
 
-/* C to F: schemes taken from services for survivors of abuse, to compare in user testing. Values marked "site" were
+/* C and D: schemes taken from services for survivors of abuse, to compare in user testing. Values marked "site" were
    measured on that service's homepage (Nov 2026); the rest are shades derived from them for roles the site does not
    show (hover steps, outlines, a darker tone where a pale colour has to read as text or a progress mark). */
 
@@ -210,32 +210,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-on-inverse: #FFFAF2;
 }
 
-/* D · Bloom by Chayn (bloom.chayn.co): blush background, raspberry brand, apricot buttons. */
-[data-phone][data-scheme="bloom"] {
-  --c-bg: #FAF1F2;               /* site: blush background */
-  --c-surface: #FFFCFA;          /* site */
-  --c-container: #F6E4E6;
-  --c-container-high: #F0D6D9;
-  --c-on-surface: #000000;       /* site: text */
-  --c-on-surface-var: #424242;   /* site: secondary text */
-  --c-outline: #9C8789;
-  --c-outline-var: #EBD7D9;
-  --c-primary: #EA0050;          /* site: raspberry brand */
-  --c-on-primary: #FFFFFF;
-  --c-primary-container: #FFEAE1; /* site: peach */
-  --c-on-primary-container: #8A1C3A;
-  --c-highlight: #FFEAE1;        /* site: peach */
-  --c-action: #FF976A;           /* site: apricot button */
-  --c-on-action: #000000;
-  --c-action-hover: #FF864F;
-  --c-action-ink: #B03A0C;
-  --c-error: #EA0050;            /* site: "Leave this site" (the same raspberry as the brand) */
-  --c-on-error: #FFFFFF;
-  --c-inverse: #424242;
-  --c-on-inverse: #FAF1F2;
-}
-
-/* E · Veilig Thuis (veiligthuis.nl): warm greys, navy buttons, lilac and light blue accents. */
+/* D · Veilig Thuis (veiligthuis.nl): warm greys, navy buttons, lilac and light blue accents. */
 [data-phone][data-scheme="veiligthuis"] {
   --c-bg: #FCFBFA;               /* site */
   --c-surface: #FFFFFF;          /* site */
@@ -260,29 +235,62 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-on-inverse: #FFFFFF;
 }
 
-/* F · Refuge (refuge.org.uk): deep aubergine text, magenta buttons, blush and pink backgrounds. */
-[data-phone][data-scheme="refuge"] {
-  --c-bg: #FEF6FA;               /* site: blush */
-  --c-surface: #FFFFFF;          /* site */
-  --c-container: #FCE6EF;
-  --c-container-high: #F9D5E3;
-  --c-on-surface: #241A3D;       /* site: aubergine text */
-  --c-on-surface-var: #5B5170;
-  --c-outline: #8E8399;
-  --c-outline-var: #F2DAE5;
-  --c-primary: #241A3D;          /* site: aubergine */
+/* E and F: two more options from the trauma-informed colour research, built to differ from B. Both keep its rules
+   (muted, a few colour families with one job each, a soft off-white instead of pure white, one contrasting action
+   colour, red only for Call 112, no purple) and pass WCAG: 4.5:1 for text, 3:1 for buttons and icons. */
+
+/* E · Earth: warm and grounded. Linen background, a soft ochre brand (the calm side of yellow, for hope) and deep
+   clay-brown buttons instead of B's blue, which felt corporate. Skews warm: the research asks for warm colours only
+   muted and in small areas, so the warm colours here are muted and the large areas stay neutral. */
+[data-phone][data-scheme="earth"] {
+  --c-bg: #F3ECE2;               /* Linen (background) */
+  --c-surface: #FBF8F3;          /* Warm off-white (cards) */
+  --c-container: #ECE3D6;
+  --c-container-high: #E2D6C5;
+  --c-on-surface: #3B302A;       /* Espresso (text) */
+  --c-on-surface-var: #6B5D52;   /* Warm grey (secondary text) */
+  --c-outline: #8C7D70;
+  --c-outline-var: #E0D5C6;
+  --c-primary: #8A5F1C;          /* Ochre (brand), deep enough to read as text on the cards */
   --c-on-primary: #FFFFFF;
-  --c-primary-container: #FBB5C8; /* site: pink */
-  --c-on-primary-container: #241A3D;
-  --c-highlight: #FCE1EB;
-  --c-action: #DE2185;           /* site: magenta button */
+  --c-primary-container: #F1DFB8;
+  --c-on-primary-container: #4A3510;
+  --c-highlight: #F5E9CC;        /* Soft butter (highlighted cards) */
+  --c-action: #7A4A36;           /* Clay brown (buttons) */
   --c-on-action: #FFFFFF;
-  --c-action-hover: #C21A73;
-  --c-action-ink: #B0176A;
-  --c-error: #B3123E;            /* the site has no red; a deep red, so Call 112 still stands apart from magenta */
+  --c-action-hover: #683E2D;
+  --c-action-ink: #7A4A36;
+  --c-error: #B23A3A;            /* Muted red, the same as B: panic button only */
   --c-on-error: #FFFFFF;
-  --c-inverse: #241A3D;          /* site */
-  --c-on-inverse: #FFFFFF;
+  --c-inverse: #3B302A;
+  --c-on-inverse: #F3ECE2;
+}
+
+/* F · Forest: Earth's ochre accents on an off-white background, with deep forest-green buttons instead of clay brown.
+   Green is one of the calmest colours in the research, so here it does the big job (the capture buttons fill much of
+   Home), while the warm ochre stays in small areas. */
+[data-phone][data-scheme="forest"] {
+  --c-bg: #F7F5F0;               /* Off-white (background): soft, not pure white */
+  --c-surface: #FDFCF9;          /* A lighter off-white (cards) */
+  --c-container: #ECE8DE;        /* a step darker than the background (nav bar, filled rows) */
+  --c-container-high: #E2DDD0;
+  --c-on-surface: #3B302A;       /* Espresso (text) */
+  --c-on-surface-var: #6B5D52;   /* Warm grey (secondary text) */
+  --c-outline: #8C7D70;
+  --c-outline-var: #E2DDD2;
+  --c-primary: #8A5F1C;          /* Ochre (brand, as Earth) */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #F4E7C6;
+  --c-on-primary-container: #4A3510;
+  --c-highlight: #F9EFD6;        /* Pale butter (highlighted cards): light, so it does not read as mustard */
+  --c-action: #3F5E4A;           /* Forest green (buttons): 7.2:1 with white text, 6.6:1 on the background */
+  --c-on-action: #FFFFFF;
+  --c-action-hover: #34503F;
+  --c-action-ink: #3F5E4A;
+  --c-error: #B23A3A;            /* Muted red: panic button only */
+  --c-on-error: #FFFFFF;
+  --c-inverse: #3B302A;
+  --c-on-inverse: #F7F5F0;
 }
 
 /* ---------- Material 3, the app's design system ----------
@@ -360,7 +368,8 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & [data-t="row"][data-open] { background: var(--c-surface); border-color: transparent; box-shadow: var(--sh2); }
   /* Highlighted cards (setup message, case summary, note date, error): a soft brand-tinted fill, no outline */
   & [data-t="card-strong"] { background: var(--c-highlight); border-color: transparent; border-radius: 16px; }
-  & [data-t="card-strong"] .bg-\[\#ebebeb\] { background: rgba(255, 255, 255, 0.6); }
+  /* Placeholder lines inside a highlighted card: a lighter step of the card (made from the card colour, so a dark scheme gets a dark step) */
+  & [data-t="card-strong"] .bg-\[\#ebebeb\] { background: color-mix(in srgb, var(--c-surface) 60%, transparent); }
   /* Filled rows (Bloom's habits): an M3 filled card, tonal fill and no outline */
   & [data-t="row"][data-filled] { background: var(--c-container); border-color: transparent; }
   & [data-t="row"][data-filled]:hover { background: var(--c-container-high); }
@@ -402,7 +411,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   /* Checkbox (Bloom's habits): 18 px box, 2 px corners, 2 px outline; checked = brand fill with a white tick */
   & [data-t="checkbox"] { width: 18px; height: 18px; border-radius: 2px; border: 2px solid var(--c-on-surface-var); background: transparent; margin: 0 3px; }
   & [data-t="checkbox"][data-on] { background: var(--c-primary); border-color: var(--c-primary); }
-  & [data-t="checkbox"] svg { width: 14px; height: 14px; }
+  & [data-t="checkbox"] svg { width: 14px; height: 14px; stroke: var(--c-on-primary); }   /* the tick: white, or dark on a light brand colour */
   /* Radio (choosing the cover app in setup): brand fill when picked */
   & [data-t="radio"] { border-color: var(--c-on-surface-var); }
   & [data-t="radio"].bg-\[\#1a1a1a\] { background: var(--c-primary); border-color: var(--c-primary); box-shadow: inset 0 0 0 3px var(--c-surface); }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Body, Button, Card, Chevron, Chip, Label, ListItem, Placeholder, Spacer, TextLine, TopBar } from "../ui";
+import { Body, Button, Card, Chevron, Chip, CloudDone, Label, ListItem, Placeholder, Spacer, TextLine, TopBar } from "../ui";
 import { entrySub } from "../data";
 import type { Entry } from "../data";
 import { EntryRow } from "./home";
@@ -9,12 +9,12 @@ import { EntryRow } from "./home";
 function CaseEmpty({ onAdd }: { onAdd: () => void }) {
   return (
     <>
-      <TopBar title="Your case" />
+      <TopBar title="Your record" />
       <Body>
         <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex flex-col gap-[4px] p-[12px] rounded-[16px] shrink-0">
-          <Label>Your case</Label>
           <p className="f-b text-[16px]">0 entries</p>
-          <p className="f-r text-[11px] text-[#666]">All will be locked and private.</p>
+          {/* No cloud yet: nothing is saved. The text sets the expectation instead. */}
+          <p className="f-r text-[11px] text-[#666]">What you add will be safely saved online, not on this phone.</p>
         </div>
         <Label>Whenever you're ready, what you save will show up here, newest first.</Label>
         {[1, 0.6, 0.3].map((o) => (
@@ -41,20 +41,24 @@ export function Case({ entries, open, onAdd }: { entries: Entry[]; open: (id: nu
     if (g) g[1].push(e); else groups.push([e.incident, [e]]);
   });
   groups.sort((a, b) => Number(a[0] === null) - Number(b[0] === null));
-  const incidents = new Set(entries.map((e) => e.incident).filter(Boolean)).size;
+  // Shown to people as "events": the word "incident" was unclear in both test rounds.
+  const events = new Set(entries.map((e) => e.incident).filter(Boolean)).size;
   return (
     <>
-      <TopBar title="Your case" />
+      <TopBar title="Your record" />
       <Body>
-        <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex flex-col gap-[4px] p-[12px] rounded-[16px] shrink-0">
-          <Label>Your case</Label>
-          <p className="f-b text-[16px]">{entries.length} entries · {incidents} incidents</p>
-          <p className="f-r text-[11px] text-[#666]">Since 1 Oct · all locked and private</p>
+        {/* The same cloud as Home and Saved: the record is saved online, so deleting the app does not delete it. */}
+        <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[12px] rounded-[16px] shrink-0">
+          <CloudDone size={36} />
+          <div className="flex flex-col gap-[4px]">
+            <p className="f-b text-[16px]">{entries.length} {entries.length === 1 ? "entry" : "entries"} · {events} {events === 1 ? "event" : "events"}</p>
+            <p className="f-r text-[11px] text-[#666]">Safely saved online, since 1 Oct</p>
+          </div>
         </div>
         {groups.map(([name, list]) => (
           <div key={name ?? "none"} className="flex flex-col gap-[10px]">
             <div className="flex items-baseline justify-between">
-              <p className="f-s text-[12px]">{name ?? "Not linked yet"}</p>
+              <p className="f-s text-[12px]">{name ?? "Not grouped yet"}</p>
               <p className="f-r text-[11px] text-[#666]">{list.length} {list.length === 1 ? "entry" : "entries"}</p>
             </div>
             {list.map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
@@ -69,11 +73,11 @@ export function EntryDetail({ entry, onBack }: { entry: Entry; onBack: () => voi
   const [proof, setProof] = useState(false);
   return (
     <>
-      <TopBar title="Your case" onBack={onBack} />
+      <TopBar title="Your record" onBack={onBack} />
       <Body>
         <div className="flex gap-[8px] items-center flex-wrap">
           <Chip>Saved</Chip>
-          <p className="f-r text-[12px] text-[#666]">{entry.incident ?? "Not linked yet"} · {entrySub(entry)}</p>
+          <p className="f-r text-[12px] text-[#666]">{entry.incident ?? "Not grouped yet"} · {entrySub(entry)}</p>
         </div>
         {entry.kind === "Voice note" && (
           <>

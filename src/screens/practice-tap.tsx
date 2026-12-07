@@ -83,7 +83,7 @@ export function TapPractice({ cover, toast, onExit }: { cover: string; toast: (t
   // Round 1: a tap anywhere but the ring (and the Back button) gets pointed back to the ring.
   const onPointerDown = (e: React.PointerEvent) => {
     const el = e.target as Element;
-    if (round !== 1 || s.current.done || el.closest("[data-ring]") || el.closest("[data-practice-back]")) return;
+    if (round !== 1 || s.current.done || el.closest("[data-ring]") || el.closest("[data-back-pill]")) return;
     setTip("elsewhere");
   };
 

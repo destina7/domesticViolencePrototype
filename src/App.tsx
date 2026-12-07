@@ -21,11 +21,11 @@ type Screen =
   | "note" | "voice" | "camera" | "saved" | "micDenied" | "uploadFailed";
 type Capture = "note" | "voice" | "camera";
 
-const TABS = ["Home", "Case", "Resources", "Settings"];
-const TAB_SCREEN: Record<string, Screen> = { Home: "home", Case: "case", Resources: "resources", Settings: "settings" };
+const TABS = ["Home", "Record", "Resources", "Settings"];
+const TAB_SCREEN: Record<string, Screen> = { Home: "home", Record: "case", Resources: "resources", Settings: "settings" };
 const ACTIVE_TAB: Partial<Record<Screen, string>> = {
   home: "Home", note: "Home", voice: "Home", camera: "Home", saved: "Home", micDenied: "Home", uploadFailed: "Home",
-  case: "Case", entry: "Case", resources: "Resources", settings: "Settings",
+  case: "Record", entry: "Record", resources: "Resources", settings: "Settings",
 };
 const MAIN: Screen[] = ["home", "case", "entry", "resources", "settings"];
 const CAPTURE_SCREENS: Screen[] = ["note", "voice", "camera", "saved", "micDenied", "uploadFailed"];

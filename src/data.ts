@@ -42,8 +42,9 @@ export const MIC_DESIGNS = ["fake", "real"] as const;
 export type MicDesign = (typeof MIC_DESIGNS)[number];
 // Colour schemes. none = no colour, the greyscale look the prototype was tested in until now. recommended = the palette
 // from the trauma-informed colour research. The colours live in index.css (Colour schemes); add a name here to add a scheme.
-// chayn, bloom, veiligthuis, refuge = taken from those services' websites, to compare in user testing.
-export const SCHEME_DESIGNS = ["none", "recommended", "chayn", "bloom", "veiligthuis", "refuge"] as const;
+// chayn, veiligthuis = taken from those services' websites, to compare in user testing.
+// earth = a warmer option from the colour research; forest = earth with green buttons, a mix of earth and recommended.
+export const SCHEME_DESIGNS = ["none", "recommended", "chayn", "veiligthuis", "earth", "forest"] as const;
 export type SchemeDesign = (typeof SCHEME_DESIGNS)[number];
 export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign };
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Button, CheckMark, Heading } from "../ui";
+import { BackPill, Button, CheckMark, Heading } from "../ui";
 
 /*
  * Parts shared by the two guided practices: tap the progress bar to open Nura (screens/practice-tap.tsx) and hold it
@@ -16,11 +16,7 @@ export function buzz() {
 export function PracticeStrip({ round, onBack }: { round: 1 | 2 | null; onBack: () => void }) {
   return (
     <div className="flex items-center justify-between shrink-0 px-[12px] pt-[4px] w-full max-w-[560px] mx-auto">
-      <button data-practice-back onClick={onBack}
-        className="flex items-center gap-[4px] h-[36px] pl-[6px] pr-[12px] rounded-full f-m text-[13px] text-[#1a1a1a] hover:bg-[#ebebeb]">
-        <span data-symbol aria-hidden className="material-symbols-outlined leading-none" style={{ fontSize: 20 }}>arrow_back</span>
-        Back
-      </button>
+      <BackPill onClick={onBack} />
       {round && (
         <span data-practice-label className="f-m text-[11px] tracking-[0.6px] uppercase text-[#999]">Practice · {round} of 2</span>
       )}

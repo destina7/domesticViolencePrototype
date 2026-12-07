@@ -10,7 +10,7 @@ export function Note({ onBack, onSave }: Common & { onSave: () => void }) {
   const [text, setText] = useState("");
   return (
     <>
-      <TopBar title="Write a note" onBack={onBack} />
+      <TopBar title="Write a note" onBack={onBack} pill />
       <Body>
         <Card strong>
           <Label>Date and time</Label>
@@ -64,7 +64,7 @@ export function Voice({ rec, onStart, onPause, onResume, onBack, onDone }: Commo
 
   return (
     <>
-      <TopBar title="Voice note" onBack={onBack} />
+      <TopBar title="Voice note" onBack={onBack} pill />
       <Body center>
         <Spacer />
         <span className="border-[#1a1a1a] border-[1.5px] rounded-full px-[10px] py-[2px] flex items-center gap-[6px] f-m text-[12px]">
@@ -114,7 +114,7 @@ export function Camera({ onBack, onShutter }: Common & { onShutter: () => void }
   );
   return (
     <>
-      <TopBar title="Photo or video" onBack={onBack} />
+      <TopBar title="Photo or video" onBack={onBack} pill />
       <div className="flex flex-1 flex-col gap-[12px] min-h-0 pt-[8px] pb-[16px] w-full">
         <Placeholder className="flex-1 w-full rounded-none border-x-0">Camera view</Placeholder>
         <div className="flex items-center justify-center gap-[28px] h-[68px]">
@@ -139,7 +139,7 @@ export function Saved({ onAnother, onDone }: { onAnother: () => void; onDone: ()
         {/* The same cloud as Home: saved online, not only on this phone. */}
         <CloudDone />
         <p className="f-b text-[26px]">Saved</p>
-        <p className="f-r text-[13px] text-[#666] text-center w-[240px]">Tue 13 Oct, 21:14. Saved online, encrypted. You can find it under Case.</p>
+        <p className="f-r text-[13px] text-[#666] text-center w-[240px]">Tue 13 Oct, 21:14. Saved online, encrypted. You can find it under Record.</p>
         <Spacer />
         <Button onClick={onAnother}>Add another</Button>
         <Button variant="outline" onClick={onDone}>Done</Button>
@@ -153,7 +153,7 @@ export function Saved({ onAnother, onDone }: { onAnother: () => void; onDone: ()
 function Failure(p: Common & { topTitle: string; title: string; text: string; primary: string; secondary: string; onPrimary: () => void; onSecondary: () => void }) {
   return (
     <>
-      <TopBar title={p.topTitle} onBack={p.onBack} />
+      <TopBar title={p.topTitle} onBack={p.onBack} pill />
       <Body center>
         <Spacer />
         <div className="w-[260px] text-center"><Heading>{p.title}</Heading></div>

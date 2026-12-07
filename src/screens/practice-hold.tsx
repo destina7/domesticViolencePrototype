@@ -66,7 +66,7 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
   const onPointerDown = (e: React.PointerEvent) => {
     const t = s.current;
     const el = e.target as Element;
-    if (t.done || el.closest("[data-practice-back]")) return;
+    if (t.done || el.closest("[data-back-pill]")) return;
     t.lastTouch = performance.now();
     if (el.closest("[data-ring]")) {
       t.holding = true;
