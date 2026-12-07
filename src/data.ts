@@ -46,9 +46,16 @@ export type MicDesign = (typeof MIC_DESIGNS)[number];
 // earth = a warmer option from the colour research; forest = earth with green buttons, a mix of earth and recommended.
 export const SCHEME_DESIGNS = ["none", "recommended", "chayn", "veiligthuis", "earth", "forest"] as const;
 export type SchemeDesign = (typeof SCHEME_DESIGNS)[number];
-export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign };
+// Home screen layouts A, B and C (hidden menu → Home screen), for applying the 60-30-10 colour rule to Home.
+// The layouts differ in the three capture buttons. filled = A, icons = B, one = C.
+// filled = all three filled in the action colour (about 20% of Home). icons = off-white outlined buttons, only the icons
+// in the action colour (about 4%). one = Record your voice filled, the other two off-white with an action-coloured
+// border and text (about 9%).
+export const HOME_BUTTON_DESIGNS = ["filled", "icons", "one"] as const;
+export type HomeButtonDesign = (typeof HOME_BUTTON_DESIGNS)[number];
+export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; homeButtons: HomeButtonDesign };
 
-export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "none" };
+export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "none", homeButtons: "filled" };
 
 export type Draft = { kind: Kind; seconds: number; incident: string | null };
 

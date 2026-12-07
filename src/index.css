@@ -385,6 +385,16 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & :is([data-t="btn-secondary"], [data-t="btn-outline"], [data-t="btn-small"]) { background: transparent; border: 1px solid var(--c-outline); color: var(--c-action-ink); }
   & :is([data-t="btn-secondary"], [data-t="btn-outline"], [data-t="btn-small"]):hover { background: var(--c-container); }
   & [data-t="btn-small"] { font-size: 13px; }
+
+  /* Home screen layouts (hidden menu → Home screen), for applying 60-30-10. Same pill shape and size as the filled buttons. */
+  & [data-capture] { border-radius: 9999px; border-width: 1px; font-weight: 500; letter-spacing: 0.1px; }
+  /* Layout B: off-white with an outline, the icon on a small circle in the action colour. */
+  & [data-capture="icons"] { background: var(--c-surface); border-color: var(--c-outline); color: var(--c-on-surface); padding-left: 10px; }
+  & [data-capture="icons"] [data-capture-icon] { display: flex; align-items: center; justify-content: center; line-height: 1; width: 34px; height: 34px; border-radius: 9999px; background: var(--c-action); color: var(--c-on-action); font-size: 19px !important; }
+  /* Layout C: the other two off-white, with a border and text in the action colour. */
+  & [data-capture="one"] { background: var(--c-surface); border-color: var(--c-action-ink); color: var(--c-action-ink); }   /* action-ink: readable even where the action colour is pale (Chayn) */
+  & [data-capture]:hover { background: var(--c-container); }
+
   /* The panic button is the only red thing in the app */
   & [data-t="danger"] [data-t="btn-primary"] { background: var(--c-error); border-color: var(--c-error); color: var(--c-on-error); }
   & [data-t="danger"] [data-t="btn-primary"]:hover { background: var(--c-error); filter: brightness(0.92); }
@@ -470,4 +480,60 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
 
   /* Snackbar */
   & .bg-\[\#1a1a1a\].text-white.rounded-full.shadow-lg { background: var(--c-inverse); color: var(--c-on-inverse); }
+}
+
+/* ---------- Floating glass nav (hidden menu → Home screen → Layout A) ----------
+   After the new iOS tab bar: the nav bar floats as a pill above the content, in a see-through "liquid glass" material
+   (the scheme's card colour at 55%, a strong blur of what scrolls behind it, a light rim, a soft shadow). The active
+   tab sits in a wide, fully rounded "lens" that fills the bar's height: a deeper, slightly recessed tint of the brand
+   colour, with the icon and label in the brand's dark tone. All labels keep one weight, so nothing shifts on a tap.
+   The content gets room underneath so nothing ends up hidden behind the pill, and the scrolling lists no longer fade
+   out, so they can be seen through it. Only the nav bar of Nura itself (not the cover app's). */
+[data-phone][data-ds="m3"][data-nav="glass"] {
+  --nav-room: 90px;   /* the pill (62 px) + its 12 px gap to the bottom + 16 px air above it */
+
+  & > nav {
+    position: absolute; left: 10px; right: 10px; bottom: 12px; width: auto; z-index: 20;
+    border-radius: 9999px; overflow: hidden;
+    background: color-mix(in srgb, var(--c-surface) 55%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
+    border: 1px solid color-mix(in srgb, #fff 70%, transparent);
+    box-shadow:
+      0 12px 32px rgba(20, 20, 20, 0.16), 0 2px 6px rgba(20, 20, 20, 0.08),   /* lifted off the screen */
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),                                  /* light catching the top rim */
+      inset 0 -1px 1px rgba(0, 0, 0, 0.06);                                    /* and the shade along the bottom */
+  }
+  /* A soft sheen across the top half, like light on curved glass */
+  & > nav::before {
+    content: ""; position: absolute; inset: 0 0 50% 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  }
+  & > nav > div:last-child { position: relative; padding: 5px; gap: 0; }
+
+  /* Tabs: icon close above the label, all in the main text colour, one label weight */
+  & > nav button { min-height: 50px; gap: 1px; padding: 4px 0 5px; border-radius: 9999px; flex: 1 1 0; transition: flex-grow 250ms ease-out, background-color 200ms ease-out; }
+  & > nav button:not([data-quick-exit]) > span:first-child, & > nav [data-quick-exit] > span[data-icon] { width: auto; height: 26px; background: transparent; }
+  & > nav button:not([data-quick-exit]) > span[data-icon] { color: var(--c-on-surface); }
+  & > nav .text-\[11px\] { font-size: 12px; font-weight: 500; color: var(--c-on-surface); }
+
+  /* The active tab: the lens. It takes a bit more of the bar than the other tabs (1.5 shares), so it is a wide capsule
+     like in the iOS bar even with five tabs, and "Resources" fits inside it with room to spare. */
+  & > nav button:not([data-quick-exit]):has(> span[data-on]) {
+    flex-grow: 1.5;
+    background: color-mix(in srgb, var(--c-primary-container) 80%, transparent);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.6);   /* set slightly into the glass */
+  }
+  & > nav button:not([data-quick-exit]) > span:is(.bg-\[\#1a1a1a\], [data-on]):first-child { background: transparent; }
+  & > nav button:has(> span[data-on]) :is(span[data-icon], .text-\[11px\]) { color: var(--c-on-primary-container); }
+
+  @media (prefers-reduced-motion: reduce) { & > nav button { transition: none; } }
+
+  /* Hover and keyboard focus: the same capsule, in a light tint */
+  & > nav button:is(:hover, :focus-visible) > span:first-child { background: transparent; }
+  & > nav button:not(:has(> span[data-on])):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--c-on-surface) 6%, transparent); }
+
+  /* Room under the content for the pill: on the Dock where a screen has one, otherwise on the scrolling Body */
+  & [data-dock] { padding-bottom: var(--nav-room); }
+  & main:not(:has(~ [data-dock])) { padding-bottom: var(--nav-room); }
+  & .fade-bottom { -webkit-mask-image: none; mask-image: none; }
 }

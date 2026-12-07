@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BottomNav, StatusBar, Toast, useToast } from "./ui";
-import { DEFAULT_OPTIONS, MIC_DESIGNS, SCHEME_DESIGNS, SEED } from "./data";
+import { DEFAULT_OPTIONS, HOME_BUTTON_DESIGNS, MIC_DESIGNS, SCHEME_DESIGNS, SEED } from "./data";
 import type { Draft, Entry, Kind, Options } from "./data";
 import { HiddenMenu } from "./proto";
 import type { Jump } from "./proto";
@@ -36,13 +36,14 @@ function loadOptions(): Options {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      // Only the Mic Toggle and the colour scheme are remembered. Choices for options that user testing settled (Resources,
+      // Only the Mic Toggle, the colour scheme and the Home buttons are remembered. Choices for options that user testing settled (Resources,
       // Case empty, lock screen, the loading screen, demo hints, themes, design system) are ignored.
-      const { micDot, scheme } = JSON.parse(raw);
+      const { micDot, scheme, homeButtons } = JSON.parse(raw);
       return {
         ...DEFAULT_OPTIONS,
         micDot: (MIC_DESIGNS as readonly string[]).includes(micDot) ? micDot : DEFAULT_OPTIONS.micDot,
         scheme: (SCHEME_DESIGNS as readonly string[]).includes(scheme) ? scheme : DEFAULT_OPTIONS.scheme,
+        homeButtons: (HOME_BUTTON_DESIGNS as readonly string[]).includes(homeButtons) ? homeButtons : DEFAULT_OPTIONS.homeButtons,
       };
     }
   } catch { /* storage unavailable: fall back to defaults */ }
@@ -171,7 +172,7 @@ export default function App() {
       view = <SignIn failOnce={opt.sim === "password"} onFailed={clearSim} onSignIn={() => { setHistory([]); setScreen("home"); }} />;
       break;
     case "coverApp": view = <CoverApp cover={cover} toast={toast} onUnlock={openNura} onRecord={() => { startRec(true); resumeRec(); }} />; break;
-    case "home": view = <Home entries={entries} open={openEntry} start={go} />; break;
+    case "home": view = <Home entries={entries} open={openEntry} start={go} buttons={opt.homeButtons} />; break;
     case "case": view = <Case entries={entries} open={openEntry} onAdd={homeToAdd} />; break;
     case "entry": view = <EntryDetail entry={entries.find((e) => e.id === detailId) ?? entries[0]} onBack={back} />; break;
     case "resources": view = <Resources toast={toast} />; break;
@@ -196,7 +197,8 @@ export default function App() {
     <div className="w-full min-h-[100dvh] flex items-center justify-center bg-[#f2f2f2] sm:py-[24px]">
       <HiddenMenu opt={opt} setOpt={setOpt} jump={jump} reset={reset} />
       {/* Material 3 (outlined) styles everything inside the phone frame, in the colours of the picked scheme: see index.css. */}
-      <div data-phone data-ds="m3" data-scheme={opt.scheme} className="w-full h-[100dvh] sm:w-[360px] sm:h-[800px] sm:max-h-[calc(100dvh-48px)] sm:border-2 sm:border-[#1a1a1a] sm:rounded-[28px] flex flex-col bg-white relative overflow-hidden">
+      {/* data-nav="glass": Home screen Layout A floats the nav bar as a see-through glass pill (index.css, Floating glass nav). */}
+      <div data-phone data-ds="m3" data-scheme={opt.scheme} data-nav={inApp && opt.homeButtons === "filled" ? "glass" : undefined} className="w-full h-[100dvh] sm:w-[360px] sm:h-[800px] sm:max-h-[calc(100dvh-48px)] sm:border-2 sm:border-[#1a1a1a] sm:rounded-[28px] flex flex-col bg-white relative overflow-hidden">
         {/* The drawn dot: Fake dot mode, or Real dot mode while the real mic is not open (yet). */}
         <StatusBar mic={recording && (opt.micDot === "fake" || !realMic)} />
         {view}

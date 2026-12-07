@@ -1,17 +1,37 @@
 import { Body, Button, Chip, CloudDone, Dock, Label, ListItem, TopBar } from "../ui";
 import { KIND_ICON, entrySub } from "../data";
-import type { Entry } from "../data";
+import type { Entry, HomeButtonDesign } from "../data";
 
 export type Capture = "note" | "voice" | "camera";
 
-/** The three ways to add to the record. Shared by Home and the empty Case screen (option C), so they always match. */
-export function CaptureButtons({ start }: { start: (c: Capture) => void }) {
+/** The three ways to add to the record, in the order and wording from testing. */
+const CAPTURES: { c: Capture; kind: keyof typeof KIND_ICON; label: string }[] = [
+  { c: "voice", kind: "Voice note", label: "Record your voice" },
+  { c: "camera", kind: "Photo, 2 items", label: "Take a photo or video" },
+  { c: "note", kind: "Written note", label: "Write it in your own words" },
+];
+
+/**
+ * The capture buttons on Home. `design` is the Home buttons A/B test (hidden menu), for the 60-30-10 colour rule.
+ * The colours of each design live in index.css (Home buttons); this only sets the layout and marks each button.
+ */
+export function CaptureButtons({ start, design = "filled" }: { start: (c: Capture) => void; design?: HomeButtonDesign }) {
   return (
     <>
       <Label>Add to your record</Label>
-      <Button size="mid" symbol={KIND_ICON["Voice note"]} onClick={() => start("voice")}>Record your voice</Button>
-      <Button size="mid" symbol={KIND_ICON["Photo, 2 items"]} onClick={() => start("camera")}>Take a photo or video</Button>
-      <Button size="mid" symbol={KIND_ICON["Written note"]} onClick={() => start("note")}>Write it in your own words</Button>
+      {CAPTURES.map(({ c, kind, label }, i) => {
+        // "one": only the first (Record your voice) is filled; the other two are off-white with an action-coloured outline.
+        const filled = design === "filled" || (design === "one" && i === 0);
+        return filled
+          ? <Button key={c} size="mid" symbol={KIND_ICON[kind]} onClick={() => start(c)}>{label}</Button>
+          : (
+            <button key={c} data-capture={design} onClick={() => start(c)}
+              className="border-2 border-[#1a1a1a] flex items-center justify-start gap-[10px] min-h-[54px] px-[16px] py-[6px] rounded-[16px] w-full shrink-0 f-s text-[15px] text-[#1a1a1a] active:scale-[0.99]">
+              <span data-capture-icon aria-hidden className="material-symbols-outlined flex items-center justify-center size-[22px] shrink-0 leading-none" style={{ fontSize: 22 }}>{KIND_ICON[kind]}</span>
+              {label}
+            </button>
+          );
+      })}
     </>
   );
 }
@@ -26,7 +46,7 @@ function Empty() {
 }
 
 /** Status first, capture buttons in the lower half where the thumb reaches. */
-export function Home({ entries, open, start }: { entries: Entry[]; open: (id: number) => void; start: (c: Capture) => void }) {
+export function Home({ entries, open, start, buttons }: { entries: Entry[]; open: (id: number) => void; start: (c: Capture) => void; buttons?: HomeButtonDesign }) {
   const last = entries[0];
   return (
     <>
@@ -47,7 +67,7 @@ export function Home({ entries, open, start }: { entries: Entry[]; open: (id: nu
       </Body>
       {/* The capture buttons are the main reason to open the app, so they stay put above the nav bar. Only the content above scrolls. */}
       <Dock>
-        <CaptureButtons start={start} />
+        <CaptureButtons start={start} design={buttons} />
       </Dock>
     </>
   );
