@@ -108,11 +108,14 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   .ti-anim *, .hr-anim * { animation: none !important; }
 }
 
-/* ---------- Colour schemes (hidden menu → Colour scheme) ----------
-   Every colour inside the phone comes from these role tokens, named after Material 3's colour roles. A scheme is just
-   a set of values for them: App puts data-scheme="…" on the phone frame and the Material 3 rules below do the rest,
-   so no component knows about colour. To add a scheme for an A/B test: copy a block, rename it, change the values,
-   and add the name to SCHEME_DESIGNS in data.ts and to the Colour scheme row in proto.tsx.
+/* ---------- Colours: the Recommended palette ----------
+   The palette from the trauma-informed colour research: muted and cool, warm neutrals instead of pure white, one brand
+   green, one contrasting action blue, and red only for the panic button. It won over Chayn, Veilig Thuis, Earth and
+   Forest, which were removed. Every colour inside the phone comes from these role tokens, named after Material 3's
+   colour roles, so no component knows about colour.
+   Hidden menu → Colour scheme: App puts data-scheme="…" on the phone. None overrides the tokens with greyscale (below);
+   A · Recommended uses them as they are; B · Experimental is a slot for a palette still to come: until it gets its own
+   block here (copy None's, rename it, change the values), it shows Recommended.
 
    --c-bg              app background                  --c-surface            cards, rows, fields (a step lighter)
    --c-container       filled areas: nav bar, filled rows, placeholders, tracks
@@ -131,7 +134,31 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
    --c-error           the panic button (Call 112) only           --c-on-error
    --c-inverse         snackbar and practice tooltips              --c-on-inverse */
 
-/* A · None: no colour. The greyscale look the prototype was tested in until now, kept to compare against. */
+[data-phone] {
+  --c-bg: #F5F1EA;               /* Soft Oatmeal (background) */
+  --c-surface: #FBF9F5;          /* Warm Off-White (cards) */
+  --c-container: #EEE8DE;
+  --c-container-high: #E4DDD1;
+  --c-on-surface: #26343A;       /* Deep Slate (text) */
+  --c-on-surface-var: #55676A;   /* Grey Teal (secondary text) */
+  --c-outline: #7E8B8C;
+  --c-outline-var: #DDD5C9;
+  --c-primary: #3E7A63;          /* Muted Green (primary, brand) */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #D3E6DA;
+  --c-on-primary-container: #1F4A3B;
+  --c-highlight: #E4EEE7;
+  --c-action: #3F6690;           /* Muted Deep Blue (action, buttons) */
+  --c-on-action: #FFFFFF;
+  --c-action-hover: #375A80;
+  --c-action-ink: #3F6690;
+  --c-error: #B23A3A;            /* Muted Red (alerts: panic button only) */
+  --c-on-error: #FFFFFF;
+  --c-inverse: #26343A;
+  --c-on-inverse: #F5F1EA;
+}
+
+/* None: no colour. The greyscale look the prototype was first tested in, kept to compare against. */
 [data-phone][data-scheme="none"] {
   --c-bg: #FAFAFA;
   --c-surface: #FAFAFA;
@@ -156,144 +183,6 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-on-inverse: #FFFFFF;
 }
 
-/* B · Recommended: the palette from the trauma-informed colour research. Muted and cool, warm neutrals instead of
-   pure white, one brand green, one contrasting action blue, and red only for the panic button. */
-[data-phone][data-scheme="recommended"] {
-  --c-bg: #F5F1EA;               /* Soft Oatmeal (background) */
-  --c-surface: #FBF9F5;          /* Warm Off-White (cards) */
-  --c-container: #EEE8DE;
-  --c-container-high: #E4DDD1;
-  --c-on-surface: #26343A;       /* Deep Slate (text) */
-  --c-on-surface-var: #55676A;   /* Grey Teal (secondary text) */
-  --c-outline: #7E8B8C;
-  --c-outline-var: #DDD5C9;
-  --c-primary: #3E7A63;          /* Muted Green (primary, brand) */
-  --c-on-primary: #FFFFFF;
-  --c-primary-container: #D3E6DA;
-  --c-on-primary-container: #1F4A3B;
-  --c-highlight: #E4EEE7;
-  --c-action: #3F6690;           /* Muted Deep Blue (action, buttons) */
-  --c-on-action: #FFFFFF;
-  --c-action-hover: #375A80;
-  --c-action-ink: #3F6690;
-  --c-error: #B23A3A;            /* Muted Red (alerts: panic button only) */
-  --c-on-error: #FFFFFF;
-  --c-inverse: #26343A;
-  --c-on-inverse: #F5F1EA;
-}
-
-/* C and D: schemes taken from services for survivors of abuse, to compare in user testing. Values marked "site" were
-   measured on that service's homepage (Nov 2026); the rest are shades derived from them for roles the site does not
-   show (hover steps, outlines, a darker tone where a pale colour has to read as text or a progress mark). */
-
-/* C · Chayn (chayn.co): warm cream, peach and sage, soft peach buttons with dark text, red only for leaving. */
-[data-phone][data-scheme="chayn"] {
-  --c-bg: #FFFAF2;               /* site: cream background */
-  --c-surface: #FFFFFF;          /* site */
-  --c-container: #FFEAE1;        /* site: peach blocks */
-  --c-container-high: #FCDED2;   /* site */
-  --c-on-surface: #333333;       /* site: text */
-  --c-on-surface-var: #5E554F;
-  --c-outline: #9A8C84;
-  --c-outline-var: #F0E0D6;
-  --c-primary: #4F7350;          /* a deeper tone of the site's sage, for progress and checks */
-  --c-on-primary: #FFFFFF;
-  --c-primary-container: #D5E4D2; /* site: sage */
-  --c-on-primary-container: #2E4A2F;
-  --c-highlight: #D5E4D2;        /* site: sage */
-  --c-action: #FFBFA4;           /* site: peach button */
-  --c-on-action: #16100D;        /* site: dark text on it */
-  --c-action-hover: #FFAE8C;
-  --c-action-ink: #16100D;       /* site: links */
-  --c-error: #E0213F;            /* the site's "Leave this site" red #F0244D, a touch darker so white text on it passes contrast */
-  --c-on-error: #FFFFFF;
-  --c-inverse: #333333;
-  --c-on-inverse: #FFFAF2;
-}
-
-/* D · Veilig Thuis (veiligthuis.nl): warm greys, navy buttons, lilac and light blue accents. */
-[data-phone][data-scheme="veiligthuis"] {
-  --c-bg: #FCFBFA;               /* site */
-  --c-surface: #FFFFFF;          /* site */
-  --c-container: #F0EBE7;        /* site: warm grey */
-  --c-container-high: #E5DED8;
-  --c-on-surface: #1C1C1C;       /* site: text */
-  --c-on-surface-var: #565B68;
-  --c-outline: #8A8F9C;
-  --c-outline-var: #E3DDD8;
-  --c-primary: #7E62B8;          /* a deeper tone of the site's lilac, for progress and checks */
-  --c-on-primary: #FFFFFF;
-  --c-primary-container: #E4DBF4; /* a light tint of the site's lilac */
-  --c-on-primary-container: #3E2E6B;
-  --c-highlight: #D1E7FB;        /* site: light blue */
-  --c-action: #2E3A59;           /* site: navy button */
-  --c-on-action: #FFFFFF;
-  --c-action-hover: #232D46;
-  --c-action-ink: #2E3A59;       /* site */
-  --c-error: #DD2140;            /* site: "Sluit website" */
-  --c-on-error: #FFFFFF;
-  --c-inverse: #2E3A59;          /* site */
-  --c-on-inverse: #FFFFFF;
-}
-
-/* E and F: two more options from the trauma-informed colour research, built to differ from B. Both keep its rules
-   (muted, a few colour families with one job each, a soft off-white instead of pure white, one contrasting action
-   colour, red only for Call 112, no purple) and pass WCAG: 4.5:1 for text, 3:1 for buttons and icons. */
-
-/* E · Earth: warm and grounded. Linen background, a soft ochre brand (the calm side of yellow, for hope) and deep
-   clay-brown buttons instead of B's blue, which felt corporate. Skews warm: the research asks for warm colours only
-   muted and in small areas, so the warm colours here are muted and the large areas stay neutral. */
-[data-phone][data-scheme="earth"] {
-  --c-bg: #F3ECE2;               /* Linen (background) */
-  --c-surface: #FBF8F3;          /* Warm off-white (cards) */
-  --c-container: #ECE3D6;
-  --c-container-high: #E2D6C5;
-  --c-on-surface: #3B302A;       /* Espresso (text) */
-  --c-on-surface-var: #6B5D52;   /* Warm grey (secondary text) */
-  --c-outline: #8C7D70;
-  --c-outline-var: #E0D5C6;
-  --c-primary: #8A5F1C;          /* Ochre (brand), deep enough to read as text on the cards */
-  --c-on-primary: #FFFFFF;
-  --c-primary-container: #F1DFB8;
-  --c-on-primary-container: #4A3510;
-  --c-highlight: #F5E9CC;        /* Soft butter (highlighted cards) */
-  --c-action: #7A4A36;           /* Clay brown (buttons) */
-  --c-on-action: #FFFFFF;
-  --c-action-hover: #683E2D;
-  --c-action-ink: #7A4A36;
-  --c-error: #B23A3A;            /* Muted red, the same as B: panic button only */
-  --c-on-error: #FFFFFF;
-  --c-inverse: #3B302A;
-  --c-on-inverse: #F3ECE2;
-}
-
-/* F · Forest: Earth's ochre accents on an off-white background, with deep forest-green buttons instead of clay brown.
-   Green is one of the calmest colours in the research, so here it does the big job (the capture buttons fill much of
-   Home), while the warm ochre stays in small areas. */
-[data-phone][data-scheme="forest"] {
-  --c-bg: #F7F5F0;               /* Off-white (background): soft, not pure white */
-  --c-surface: #FDFCF9;          /* A lighter off-white (cards) */
-  --c-container: #ECE8DE;        /* a step darker than the background (nav bar, filled rows) */
-  --c-container-high: #E2DDD0;
-  --c-on-surface: #3B302A;       /* Espresso (text) */
-  --c-on-surface-var: #6B5D52;   /* Warm grey (secondary text) */
-  --c-outline: #8C7D70;
-  --c-outline-var: #E2DDD2;
-  --c-primary: #8A5F1C;          /* Ochre (brand, as Earth) */
-  --c-on-primary: #FFFFFF;
-  --c-primary-container: #F4E7C6;
-  --c-on-primary-container: #4A3510;
-  --c-highlight: #F9EFD6;        /* Pale butter (highlighted cards): light, so it does not read as mustard */
-  --c-action: #3F5E4A;           /* Forest green (buttons): 7.2:1 with white text, 6.6:1 on the background */
-  --c-on-action: #FFFFFF;
-  --c-action-hover: #34503F;
-  --c-action-ink: #3F5E4A;
-  --c-error: #B23A3A;            /* Muted red: panic button only */
-  --c-on-error: #FFFFFF;
-  --c-inverse: #3B302A;
-  --c-on-inverse: #F7F5F0;
-}
-
 /* ---------- Material 3, the app's design system ----------
    Material 3 (m3.material.io), outlined take: thin outlines, 12 px corners, small top app bar, pill buttons, outlined
    text fields with a notch label, a docked tonal navigation bar. It won the A/B against the plain wireframe and the
@@ -301,7 +190,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
    outside the phone frame, so it keeps the wireframe look.
    Components carry a data-t="…" hook (row, card, chip, field, …) so each kind of element can be styled on purpose.
 
-   All colours come from the scheme's role tokens above. The components themselves are still drawn in the wireframe's
+   All colours come from the role tokens above. The components themselves are still drawn in the wireframe's
    black and greys (Tailwind classes like text-[#666]); step 1 below maps each of those to a role, step 2 styles the
    components. These rules sit outside Tailwind's layers, so they win over the utility classes without !important.
    Unlayered `background` also beats Tailwind's hover: utilities, so hover states are set here as well.
@@ -369,7 +258,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & [data-t="row"][data-open] { background: var(--c-surface); border-color: transparent; box-shadow: var(--sh2); }
   /* Highlighted cards (setup message, case summary, note date, error): a soft brand-tinted fill, no outline */
   & [data-t="card-strong"] { background: var(--c-highlight); border-color: transparent; border-radius: 16px; }
-  /* Placeholder lines inside a highlighted card: a lighter step of the card (made from the card colour, so a dark scheme gets a dark step) */
+  /* Placeholder lines inside a highlighted card: a lighter step of the card (made from the card colour) */
   & [data-t="card-strong"] .bg-\[\#ebebeb\] { background: color-mix(in srgb, var(--c-surface) 60%, transparent); }
   /* Filled rows (Bloom's habits): an M3 filled card, tonal fill and no outline */
   & [data-t="row"][data-filled] { background: var(--c-container); border-color: transparent; }
@@ -387,10 +276,6 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & :is([data-t="btn-secondary"], [data-t="btn-outline"], [data-t="btn-small"]):hover { background: var(--c-container); }
   & [data-t="btn-small"] { font-size: 13px; }
 
-  /* Home's capture buttons in the hierarchy version (hidden menu → 60-30-10 version): Record your voice filled, the other
-     two off-white with a border and text in the action colour. Same pill shape and size as the filled buttons. */
-  & [data-capture] { border-radius: 9999px; border-width: 1px; font-weight: 500; letter-spacing: 0.1px; background: var(--c-surface); border-color: var(--c-action-ink); color: var(--c-action-ink); }   /* action-ink: readable even where the action colour is pale (Chayn) */
-  & [data-capture]:hover { background: var(--c-container); }
 
   /* The panic button is the only red thing in the app */
   & [data-t="danger"] [data-t="btn-primary"] { background: var(--c-error); border-color: var(--c-error); color: var(--c-on-error); }
@@ -479,14 +364,13 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & .bg-\[\#1a1a1a\].text-white.rounded-full.shadow-lg { background: var(--c-inverse); color: var(--c-on-inverse); }
 }
 
-/* ---------- Floating glass nav (hidden menu → 60-30-10 version → A · Colour) ----------
+/* ---------- Floating glass nav ----------
    After the new iOS tab bar: the nav bar floats above the content, in a see-through "liquid glass" material (the
    light brand green at 40%, a slight blur of what scrolls behind it, a light rim and sheen, a soft shadow). The
    active tab sits in a wide, fully rounded "lens": a deeper, slightly recessed tint of the brand colour, with the icon
    and label in the brand's dark tone. All labels keep one weight, so nothing shifts on a tap.
-   Hide is an action (it leaves Nura), not a page, so it is set apart from the tabs in one of two ways
-   (hidden menu → Hide button): A (split) = one glass pill split in two, the inner corners squared, like M3's split
-   button; B (circle) = its own round glass button next to the tab pill, like the iOS bar's search button.
+   Hide is an action (it leaves Nura), not a page, so it is set apart from the tabs: its own round glass button next to
+   the tab pill, like the iOS bar's search button.
    The content gets room underneath so nothing ends up hidden behind the nav, and the scrolling lists no longer fade
    out, so they can be seen through the glass. Only the nav bar of Nura itself (not the cover app's). */
 [data-phone][data-ds="m3"][data-nav="glass"] {
@@ -505,6 +389,12 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
     inset 0 1px 0 rgba(255, 255, 255, 0.6),                                  /* the light catching the top edge */
     inset 0 -1px 0 rgba(255, 255, 255, 0.15);                               /* and, fainter, the bottom edge */
   --glass-blur: blur(4px) saturate(1.4);   /* tinted, not frosted: only a hint of blur, so what scrolls behind stays readable; no brightening */
+  /* Nav bar tint A (hidden menu): clear glass, a light off-white instead of the secondary colour, so only the selected
+     tab's lens carries it. The sheen, edges, shadow and blur stay the same. */
+  &[data-nav-tint="plain"] {
+    --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.06)),
+      color-mix(in srgb, var(--c-surface) 50%, transparent);
+  }
 
   & > nav { position: absolute; left: 10px; right: 10px; bottom: 12px; width: auto; z-index: 20; background: transparent; }
   & > nav > div:last-child { padding: 0; align-items: stretch; }
@@ -533,24 +423,14 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   /* Hide: the same icon-over-label layout as the tabs */
   & > nav [data-quick-exit] { min-height: 60px; padding: 4px 0 5px; }
 
-  /* A · Split pill: the tabs and Hide as one glass pill split by a 4 px gap. Where the halves meet the corners are
-     only a little rounded (4 px); the outer corners stay fully round. */
-  &[data-hide="split"] > nav > div:last-child { gap: 4px; }
-  &[data-hide="split"] [data-tabs], &[data-hide="split"] > nav [data-quick-exit] {
+  /* Hide in its own glass circle beside the tab pill */
+  & > nav > div:last-child { gap: 8px; }
+  & [data-tabs], & > nav [data-quick-exit] {
     background: var(--glass-bg); border: var(--glass-border); box-shadow: var(--glass-shadow);
     -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   }
-  &[data-hide="split"] [data-tabs] { padding: 4px; border-radius: 32px 4px 4px 32px; }   /* 32 px = half the height, fully round; not 9999 px, which would shrink the 4 px corners to nothing */
-  &[data-hide="split"] > nav [data-quick-exit] { flex: 0 0 64px; border-radius: 4px 32px 32px 4px; }
-
-  /* B · Separate circle: the tabs in a glass pill, Hide in its own glass circle beside it */
-  &[data-hide="circle"] > nav > div:last-child { gap: 8px; }
-  &[data-hide="circle"] [data-tabs], &[data-hide="circle"] > nav [data-quick-exit] {
-    background: var(--glass-bg); border: var(--glass-border); box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  }
-  &[data-hide="circle"] [data-tabs] { padding: 4px; border-radius: 9999px; }
-  &[data-hide="circle"] > nav [data-quick-exit] { flex: 0 0 64px; width: 64px; border-radius: 9999px; }   /* as tall as the tab pill, so a true circle */
+  & [data-tabs] { padding: 4px; border-radius: 9999px; }
+  & > nav [data-quick-exit] { flex: 0 0 64px; width: 64px; border-radius: 9999px; }   /* as tall as the tab pill, so a true circle */
 
   /* A light press on Hide, without changing its look (it leaves the app at once) */
   & > nav [data-quick-exit]:hover { filter: brightness(0.97); }
@@ -563,12 +443,12 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & main.fade-bottom:not(:has(~ [data-dock])) { -webkit-mask-image: none; mask-image: none; }
 }
 
-/* ---------- A · Colour (hidden menu → 60-30-10 version): more green, for 60 neutrals / 30 green / 10 blue ---------- */
+/* ---------- 60-30-10 by colour: more green, for 60 neutrals / 30 green / 10 blue ---------- */
 /* Saved chips, on every screen: the pale green of the "All safe and saved" card, with dark green text (about 8.5:1) */
-[data-phone][data-ds="m3"][data-rule="colour"] [data-t="chip"] { background: var(--c-highlight); border-color: transparent; color: var(--c-on-primary-container); }
+[data-phone][data-ds="m3"] [data-t="chip"] { background: var(--c-highlight); border-color: transparent; color: var(--c-on-primary-container); }
 /* Home and Record: the summary card at the top as a Material 3 elevated card: no border, lifted by a level 1 shadow, in a
    light green tint (the summary card's pale green mixed 60/40 with off-white). */
-[data-phone][data-ds="m3"][data-rule="colour"] [data-summary] {
+[data-phone][data-ds="m3"] [data-summary] {
   background: color-mix(in srgb, var(--c-highlight) 60%, var(--c-surface)); border-color: transparent;
   box-shadow: 0 1px 2px rgba(38, 52, 58, 0.30), 0 1px 3px 1px rgba(38, 52, 58, 0.15);   /* M3 elevation level 1 */
 }
@@ -576,17 +456,29 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
    outshout the main button. Resources: Call / Open / Read (closed as the small pill, open as the big button). Settings:
    Try on the practice rows. Everywhere else: every outlined button, like Try now in setup and "New here? Create an
    account" at sign in. */
-[data-phone][data-ds="m3"][data-rule="colour"] :is([data-place-action], [data-action-pill] > [data-t], [data-t="btn-secondary"], [data-t="btn-outline"], [data-t="btn-small"]) { border-color: var(--c-action-ink); color: var(--c-action-ink); }
+[data-phone][data-ds="m3"] :is([data-place-action], [data-action-pill] > [data-t], [data-t="btn-secondary"], [data-t="btn-outline"], [data-t="btn-small"]) { border-color: var(--c-action-ink); color: var(--c-action-ink); }
 /* Setup, Your private way in: the text strip of each card off-white like the other cards; the illustration keeps its own
    background */
-[data-phone][data-ds="m3"][data-rule="colour"] [data-way-text] { background: var(--c-surface); }
+[data-phone][data-ds="m3"] [data-way-text] { background: var(--c-surface); }
 /* Recording screens. Voice note: Pause / Resume as an outlined action, an off-white circle with a blue outline and icon
    (and Play on a saved voice note, in entry detail, the same way).
    Camera: the shutter keeps its white centre, as in every camera app, with a ring in the action colour.
    Write a note: the tick in "Saved as you type" in the brand green, like every other "saved" sign. */
-[data-phone][data-ds="m3"][data-rule="colour"] :is([data-pause-btn], [data-play-btn]) { background: var(--c-surface); border-color: var(--c-action-ink); color: var(--c-action-ink); }
-[data-phone][data-ds="m3"][data-rule="colour"] [data-shutter] { border-color: var(--c-action); border-width: 3px; }
-[data-phone][data-ds="m3"][data-rule="colour"] [data-saved-tick] { color: var(--c-primary); }
+[data-phone][data-ds="m3"] :is([data-pause-btn], [data-play-btn]) { background: var(--c-surface); border-color: var(--c-action-ink); color: var(--c-action-ink); }
+[data-phone][data-ds="m3"] [data-shutter] { border-color: var(--c-action); border-width: 3px; }
+[data-phone][data-ds="m3"] [data-saved-tick] { color: var(--c-primary); }
 /* Failure screens (Mic denied, Camera denied, Not saved): the icon in dark green, the brand's icon colour in a more
-   serious shade than the Saved cloud. !important: the neutral colour is set inline for B · Hierarchy. */
-[data-phone][data-ds="m3"][data-rule="colour"] [data-fail-icon] { color: var(--c-on-primary-container) !important; }
+   serious shade than the Saved cloud. !important: beats the inline fallback colour. */
+[data-phone][data-ds="m3"] [data-fail-icon] { color: var(--c-on-primary-container) !important; }
+
+/* data-group: one card with its rows inside (an inset grouped list, like iOS Settings and the Material 3 list in a card).
+   Home's Recent, each event on Record, each kind of help on Resources, each section on Settings. The rows lose their own card; a thin divider between them starts at the text, not the
+   icon, and stops at the row's padding on the right. The group clips the rows' hover tint to its rounded corners. */
+[data-phone][data-ds="m3"] [data-group] {
+  gap: 0; background: var(--c-surface); border: 1.5px solid var(--c-outline-var); border-radius: 12px; overflow: hidden; flex-shrink: 0;
+}
+[data-phone][data-ds="m3"] [data-group] [data-t="row"] { position: relative; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+[data-phone][data-ds="m3"] [data-group] [data-t="row"]:not([data-open]):hover { background: var(--c-container); }   /* an opened row keeps its colour */
+[data-phone][data-ds="m3"] [data-group] [data-t="row"] + [data-t="row"]::before {
+  content: ""; position: absolute; top: 0; left: 50px; right: 14px; height: 1px; background: var(--c-outline-var);
+}

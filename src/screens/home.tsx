@@ -1,4 +1,4 @@
-import { Body, Button, Chip, CloudDone, Dock, Label, ListItem, useRule } from "../ui";
+import { Body, Button, Chevron, Chip, CloudDone, Dock, Label, ListItem } from "../ui";
 import { KIND_ICON, entrySub } from "../data";
 import type { Entry } from "../data";
 
@@ -11,35 +11,21 @@ const CAPTURES: { c: Capture; kind: keyof typeof KIND_ICON; label: string }[] = 
   { c: "note", kind: "Written note", label: "Write it in your own words" },
 ];
 
-/**
- * The capture buttons on Home, per 60-30-10 version (hidden menu). Colour: all three filled. Hierarchy: only the first
- * filled. The colours of the outlined ones live in index.css ([data-capture]); this only sets the layout.
- */
+/** The capture buttons on Home: all three filled, in the action blue. */
 export function CaptureButtons({ start }: { start: (c: Capture) => void }) {
-  const rule = useRule();
   return (
     <>
       <Label>Add to your record</Label>
-      {CAPTURES.map(({ c, kind, label }, i) => {
-        // Hierarchy: only the first (Record your voice) is filled; the other two are off-white with an action-coloured outline.
-        const filled = rule === "colour" || i === 0;
-        return filled
-          ? <Button key={c} size="mid" symbol={KIND_ICON[kind]} onClick={() => start(c)}>{label}</Button>
-          : (
-            <button key={c} data-capture onClick={() => start(c)}
-              className="border-2 border-[#1a1a1a] flex items-center justify-start gap-[10px] min-h-[54px] px-[16px] py-[6px] rounded-[16px] w-full shrink-0 f-s text-[15px] text-[#1a1a1a] active:scale-[0.99]">
-              <span data-capture-icon aria-hidden className="material-symbols-outlined flex items-center justify-center size-[22px] shrink-0 leading-none" style={{ fontSize: 22 }}>{KIND_ICON[kind]}</span>
-              {label}
-            </button>
-          );
-      })}
+      {CAPTURES.map(({ c, kind, label }) => <Button key={c} size="mid" symbol={KIND_ICON[kind]} onClick={() => start(c)}>{label}</Button>)}
     </>
   );
 }
 
 /** One saved entry. With `lead`, the row starts with the same icon as the button that made this kind of entry. */
 export function EntryRow({ e, sub, lead, onClick }: { e: Entry; sub?: string; lead?: boolean; onClick: () => void }) {
-  return <ListItem symbol={lead ? KIND_ICON[e.kind] : undefined} title={e.kind} sub={sub ?? entrySub(e)} trail={<Chip>Saved</Chip>} onClick={onClick} />;
+  // The arrow says the row opens the entry: in a group card or a list the row has no card of its own to look tappable.
+  const trail = <span className="flex items-center gap-[10px]"><Chip>Saved</Chip><Chevron /></span>;
+  return <ListItem symbol={lead ? KIND_ICON[e.kind] : undefined} title={e.kind} sub={sub ?? entrySub(e)} trail={trail} onClick={onClick} />;
 }
 
 function Empty() {
@@ -66,7 +52,10 @@ export function Home({ entries, open, start }: { entries: Entry[]; open: (id: nu
         </div>
         <Label>Recent</Label>
         {entries.length === 0 && <Empty />}
-        {entries.slice(0, 2).map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
+        {/* data-group: one card with the entries as rows inside (index.css) */}
+        <div data-group className="flex flex-col gap-[12px]">
+          {entries.slice(0, 2).map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
+        </div>
       </Body>
       {/* The capture buttons are the main reason to open the app, so they stay put above the nav bar. Only the content above scrolls. */}
       <Dock>

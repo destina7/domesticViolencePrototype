@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BottomNav, RuleContext, StatusBar, Toast, useToast } from "./ui";
-import { DEFAULT_OPTIONS, HIDE_DESIGNS, MIC_DESIGNS, RULE_DESIGNS, SCHEME_DESIGNS, SEED } from "./data";
+import { BottomNav, StatusBar, Toast, useToast } from "./ui";
+import { DEFAULT_OPTIONS, MIC_DESIGNS, NAV_TINTS, SCHEME_DESIGNS, SEED } from "./data";
 import type { Draft, Entry, Kind, Options } from "./data";
 import { HiddenMenu } from "./proto";
 import type { Jump } from "./proto";
@@ -36,15 +36,14 @@ function loadOptions(): Options {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      // Only the Mic Toggle, the colour scheme, the 60-30-10 version and the Hide button are remembered. Choices for options that user testing settled (Resources,
+      // Only the Mic Toggle, the colour scheme and the nav tint are remembered. Choices for options that user testing settled (Resources,
       // Case empty, lock screen, the loading screen, demo hints, themes, design system) are ignored.
-      const { micDot, scheme, rule, hide } = JSON.parse(raw);
+      const { micDot, scheme, navTint } = JSON.parse(raw);
       return {
         ...DEFAULT_OPTIONS,
         micDot: (MIC_DESIGNS as readonly string[]).includes(micDot) ? micDot : DEFAULT_OPTIONS.micDot,
         scheme: (SCHEME_DESIGNS as readonly string[]).includes(scheme) ? scheme : DEFAULT_OPTIONS.scheme,
-        rule: (RULE_DESIGNS as readonly string[]).includes(rule) ? rule : DEFAULT_OPTIONS.rule,
-        hide: (HIDE_DESIGNS as readonly string[]).includes(hide) ? hide : DEFAULT_OPTIONS.hide,
+        navTint: (NAV_TINTS as readonly string[]).includes(navTint) ? navTint : DEFAULT_OPTIONS.navTint,
       };
     }
   } catch { /* storage unavailable: fall back to defaults */ }
@@ -202,12 +201,11 @@ export default function App() {
     <div className="w-full min-h-[100dvh] flex items-center justify-center bg-[#f2f2f2] sm:py-[24px]">
       <HiddenMenu opt={opt} setOpt={setOpt} jump={jump} reset={reset} />
       {/* Material 3 (outlined) styles everything inside the phone frame, in the colours of the picked scheme: see index.css. */}
-      {/* data-rule: the 60-30-10 version (hidden menu), A · Colour or B · Hierarchy; every screen can style itself per version.
-          data-nav="glass": the colour version floats the nav bar as a see-through glass pill (index.css, Floating glass nav). */}
-      <div data-phone data-ds="m3" data-scheme={opt.scheme} data-rule={opt.rule} data-nav={inApp && opt.rule === "colour" ? "glass" : undefined} data-hide={opt.hide} className="w-full h-[100dvh] sm:w-[360px] sm:h-[800px] sm:max-h-[calc(100dvh-48px)] sm:border-2 sm:border-[#1a1a1a] sm:rounded-[28px] flex flex-col bg-white relative overflow-hidden">
+      {/* data-nav="glass": the nav bar floats as a see-through glass pill (index.css, Floating glass nav). */}
+      <div data-phone data-ds="m3" data-scheme={opt.scheme} data-nav={inApp ? "glass" : undefined} data-nav-tint={opt.navTint} className="w-full h-[100dvh] sm:w-[360px] sm:h-[800px] sm:max-h-[calc(100dvh-48px)] sm:border-2 sm:border-[#1a1a1a] sm:rounded-[28px] flex flex-col bg-white relative overflow-hidden">
         {/* The drawn dot: Fake dot mode, or Real dot mode while the real mic is not open (yet). */}
         <StatusBar mic={recording && (opt.micDot === "fake" || !realMic)} />
-        <RuleContext.Provider value={opt.rule}>{view}</RuleContext.Provider>
+        {view}
         {inApp && <BottomNav tabs={TABS} active={ACTIVE_TAB[screen] ?? "Home"} onSelect={tab} onHide={quickExit} />}
         <Toast text={toastText} />
       </div>

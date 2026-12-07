@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Body, Button, Card, Chevron, Chip, CloudDone, Label, Placeholder, Spacer, TextLine, TopBar, useRule } from "../ui";
+import { Body, Button, Card, Chevron, Chip, CloudDone, Label, Placeholder, Spacer, TextLine, TopBar } from "../ui";
 import { entrySub } from "../data";
 import type { Entry } from "../data";
 import { EntryRow } from "./home";
@@ -68,7 +68,10 @@ export function Case({ entries, open, onAdd }: { entries: Entry[]; open: (id: nu
               <p className="f-s text-[12px]">{name ?? "Not grouped yet"}</p>
               <p className="f-r text-[11px] text-[#666]">{list.length} {list.length === 1 ? "entry" : "entries"}</p>
             </div>
-            {list.map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
+            {/* data-group: each event is one card with its entries as rows inside (index.css) */}
+            <div data-group className="flex flex-col gap-[10px]">
+              {list.map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
+            </div>
           </div>
         ))}
       </Body>
@@ -81,12 +84,11 @@ const EASE = "duration-300 ease-out motion-reduce:transition-none";
 
 /**
  * "How this entry is protected" as a card that opens in place, like the cards on Resources: the chevron turns and the
- * three facts slide out inside the same card. A · Colour starts it with a green shield.
+ * three facts slide out inside the same card. It starts with a green shield.
  */
 function ProtectionCard({ entry }: { entry: Entry }) {
   const [open, setOpen] = useState(false);
-  const colour = useRule() === "colour";
-  // [label, value, icon]. The icon (A · Colour only) says what kind of fact it is at a glance.
+  // [label, value, icon]. The icon says what kind of fact it is at a glance.
   const facts: [string, string, string][] = [
     ["Recorded", `${entry.day}, ${entry.time}:07`, "schedule"],
     ["Time confirmed by", "a trusted timestamp", "verified"],
@@ -98,9 +100,7 @@ function ProtectionCard({ entry }: { entry: Entry }) {
       className={`border-[1.5px] flex flex-col rounded-[14px] w-full shrink-0 transition-[background-color,border-color,box-shadow] ${EASE} ${open ? "border-[#1a1a1a]" : "border-[#c7c7c7]"}`}>
       <button aria-expanded={open} onClick={() => setOpen(!open)}
         className="flex gap-[12px] items-center min-h-[58px] px-[14px] py-[8px] w-full text-left cursor-pointer">
-        {colour
-          ? <span data-symbol aria-hidden style={{ fontSize: 24 }} className="material-symbols-outlined flex items-center justify-center size-[24px] leading-none shrink-0 text-[#1a1a1a]">shield</span>
-          : <span className="border-[#1a1a1a] border-[1.5px] rounded-[6px] size-[20px] shrink-0" />}
+        <span data-symbol aria-hidden style={{ fontSize: 24 }} className="material-symbols-outlined flex items-center justify-center size-[24px] leading-none shrink-0 text-[#1a1a1a]">shield</span>
         <span className="flex flex-1 flex-col gap-[2px] min-w-0">
           <span className="f-s text-[14px] text-[#1a1a1a]">How this entry is protected</span>
           <span className="f-r text-[12px] text-[#666]">Time, encryption, not changed since saving</span>
@@ -118,7 +118,7 @@ function ProtectionCard({ entry }: { entry: Entry }) {
                 <div aria-hidden className="ml-[36px] border-t border-[color:var(--c-outline-var,#e5e5e5)]" />
                 <div className="flex items-center gap-[12px]">
                 <span aria-hidden className="flex items-center justify-center size-[24px] shrink-0">
-                  {colour && <span data-symbol style={{ fontSize: 20 }} className="material-symbols-outlined flex items-center justify-center size-[20px] leading-none text-[#1a1a1a]">{icon}</span>}
+                  <span data-symbol style={{ fontSize: 20 }} className="material-symbols-outlined flex items-center justify-center size-[20px] leading-none text-[#1a1a1a]">{icon}</span>
                 </span>
                 <div className="flex flex-col gap-[2px] min-w-0">
                   <dt className="f-s text-[13px] text-[#1a1a1a]">{t}</dt>
@@ -147,7 +147,7 @@ export function EntryDetail({ entry, onBack }: { entry: Entry; onBack: () => voi
         {entry.kind === "Voice note" && (
           <>
             <div data-t="card" className="border-[#1a1a1a] border-[1.5px] flex items-center gap-[12px] p-[12px] rounded-[16px] shrink-0">
-              {/* Play: in A · Colour an outlined action like Pause, blue outline and blue icon (index.css) */}
+              {/* Play: an outlined action like Pause, blue outline and blue icon (index.css) */}
               <button data-play-btn aria-label="Play" className="border-[#1a1a1a] border-[1.5px] rounded-full size-[36px] flex items-center justify-center shrink-0">
                 <span aria-hidden className="material-symbols-outlined leading-none" style={{ fontSize: 22, fontVariationSettings: "'FILL' 1" }}>play_arrow</span>
               </button>

@@ -1,6 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import type { Rule } from "./data";
 
 export function QuickExit({ onClick }: { onClick: () => void }) {
   return (
@@ -10,13 +9,6 @@ export function QuickExit({ onClick }: { onClick: () => void }) {
     </button>
   );
 }
-
-/**
- * The 60-30-10 version picked in the hidden menu: "colour" (A) or "hierarchy" (B). For differences CSS cannot make
- * (another component, other wording), read it with useRule(); for colours, use [data-rule="..."] in index.css.
- */
-export const RuleContext = createContext<Rule>("colour");
-export const useRule = () => useContext(RuleContext);
 
 export function Chip({ children, quiet, solid, onClick }: { children: ReactNode; quiet?: boolean; solid?: boolean; onClick?: () => void }) {
   const cls = `border-[1.5px] flex items-center px-[10px] py-[2px] rounded-full shrink-0 f-m text-[12px] whitespace-nowrap ${
@@ -38,8 +30,8 @@ export function StatusBar({ mic }: { mic?: boolean }) {
 
 /**
  * Back as an off-white pill with an outline, so it stands out from the screen behind it. Used on the practice screens
- * and the three "add to your record" flows. The colours come from the scheme (the card colour and the outline colour);
- * the outline meets WCAG's 3:1 for controls against the background in every scheme.
+ * and the three "add to your record" flows. The colours come from the palette (the card colour and the outline colour);
+ * the outline meets WCAG's 3:1 for controls against the background.
  */
 export function BackPill({ onClick }: { onClick: () => void }) {
   return (

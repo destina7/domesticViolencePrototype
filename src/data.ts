@@ -40,29 +40,18 @@ export type Sim = "off" | "mic" | "camera" | "upload" | "password";
 // Nothing is saved or sent either way.
 export const MIC_DESIGNS = ["fake", "real"] as const;
 export type MicDesign = (typeof MIC_DESIGNS)[number];
-// Colour schemes. none = no colour, the greyscale look the prototype was tested in until now. recommended = the palette
-// from the trauma-informed colour research. The colours live in index.css (Colour schemes); add a name here to add a scheme.
-// chayn, veiligthuis = taken from those services' websites, to compare in user testing.
-// earth = a warmer option from the colour research; forest = earth with green buttons, a mix of earth and recommended.
-export const SCHEME_DESIGNS = ["none", "recommended", "chayn", "veiligthuis", "earth", "forest"] as const;
+// Colour schemes: none = no colour, the greyscale look the prototype was first tested in. recommended = the palette from
+// the trauma-informed colour research. experimental = a slot for a new palette, Recommended until it gets its own
+// colours (index.css, Colours).
+export const SCHEME_DESIGNS = ["none", "recommended", "experimental"] as const;
 export type SchemeDesign = (typeof SCHEME_DESIGNS)[number];
-// Home screen layouts A, B and C (hidden menu → Home screen), for applying the 60-30-10 colour rule to Home.
-// Two versions of every screen, each applying the 60-30-10 colour rule a different way, to see which users prefer.
-// colour (A) = counted by colour: 60 neutrals (oatmeal, off-white), 30 green, 10 blue. On Home: all three capture
-// buttons filled blue, the floating green glass nav, green Saved chips.
-// hierarchy (B) = counted by layer: 60 background, 30 surfaces (cards, buttons, nav), 10 accent. On Home: only Record
-// your voice filled, the other two off-white with a blue border and text; the plain nav bar.
-// A screen gets its own version through the data-rule attribute on the phone (CSS) or useRule() (ui.tsx).
-export const RULE_DESIGNS = ["colour", "hierarchy"] as const;
-export type Rule = (typeof RULE_DESIGNS)[number];
-// The Hide button in the colour version's floating glass nav, set apart from the tabs because it is an action, not a page.
-// split (A) = one glass pill split in two, like M3's split button. circle (B) = its own round glass button next to the
-// tab pill, like the iOS tab bar's search button.
-export const HIDE_DESIGNS = ["split", "circle"] as const;
-export type HideDesign = (typeof HIDE_DESIGNS)[number];
-export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; rule: Rule; hide: HideDesign };
+// The glass nav bar's tint. plain (A) = clear glass, only the selected tab in the secondary colour (the green in
+// Recommended). tinted (B) = the whole bar tinted with the secondary colour at 40% (index.css, Floating glass nav).
+export const NAV_TINTS = ["plain", "tinted"] as const;
+export type NavTint = (typeof NAV_TINTS)[number];
+export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; navTint: NavTint };
 
-export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "none", rule: "colour", hide: "split" };
+export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "recommended", navTint: "tinted" };
 
 export type Draft = { kind: Kind; seconds: number; incident: string | null };
 

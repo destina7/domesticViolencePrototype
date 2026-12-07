@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Kind } from "../data";
-import { Body, Button, Card, CloudDone, Heading, Label, Placeholder, Spacer, TopBar, fmtTime, useRule } from "../ui";
+import { Body, Button, Card, CloudDone, Heading, Label, Placeholder, Spacer, TopBar, fmtTime } from "../ui";
 
 type Common = { onBack: () => void };
 
@@ -61,7 +61,6 @@ export function Voice({ rec, onStart, onPause, onResume, onBack, onDone }: Commo
   }, []);
   const paused = rec !== null && rec.since === null;
   const sec = recordedSeconds(rec);
-  const colour = useRule() === "colour";
 
   return (
     <>
@@ -87,14 +86,10 @@ export function Voice({ rec, onStart, onPause, onResume, onBack, onDone }: Commo
           <button onClick={paused ? onResume : onPause} className="flex flex-col items-center gap-[4px]">
             {/* Material Symbols pause_circle / play_circle: the circle is part of the icon, so no border of our own.
                 The size is set inline: the icon font's own 24 px rule beats Tailwind's text-[48px]. */}
-            {colour
-              ? /* A · Colour: an outlined action like Try now: an off-white circle with a blue outline and a blue icon (index.css) */
-                <span data-pause-btn aria-hidden className="flex items-center justify-center size-[48px] rounded-full border-[1.5px]">
-                  <span className="material-symbols-outlined leading-none" style={{ fontSize: 26, fontVariationSettings: "'FILL' 1" }}>{paused ? "play_arrow" : "pause"}</span>
-                </span>
-              : <span data-symbol aria-hidden style={{ fontSize: 48 }} className="material-symbols-outlined flex items-center justify-center size-[48px] leading-none text-[#1a1a1a]">
-                  {paused ? "play_circle" : "pause_circle"}
-                </span>}
+            {/* An outlined action like Try now: an off-white circle with a blue outline and a blue icon (index.css) */}
+            <span data-pause-btn aria-hidden className="flex items-center justify-center size-[48px] rounded-full border-[1.5px]">
+              <span className="material-symbols-outlined leading-none" style={{ fontSize: 26, fontVariationSettings: "'FILL' 1" }}>{paused ? "play_arrow" : "pause"}</span>
+            </span>
             <span className="f-m text-[11px]">{paused ? "Resume" : "Pause"}</span>
           </button>
           <button onClick={() => onDone(sec)} aria-label="Stop" className="flex flex-col items-center gap-[4px] active:scale-95 transition-transform">
@@ -121,7 +116,7 @@ export function Camera({ onBack, onShutter }: Common & { onShutter: () => void }
   return (
     <>
       <TopBar title="Photo or video" onBack={onBack} pill />
-      {/* data-camera: with the floating glass nav (A · Colour) this gets room underneath, so the shutter is not hidden behind the nav */}
+      {/* data-camera: with the floating glass nav this gets room underneath, so the shutter is not hidden behind the nav */}
       <div data-camera className="flex flex-1 flex-col gap-[12px] min-h-0 pt-[8px] pb-[16px] w-full">
         <Placeholder className="flex-1 w-full rounded-none border-x-0">Camera view</Placeholder>
         <div className="flex items-center justify-center gap-[28px] h-[68px]">
@@ -159,8 +154,8 @@ export function Saved({ onAnother, onDone }: { onAnother: () => void; onDone: ()
 
 /**
  * Laid out like Saved: an icon and the message in the middle, the two actions at the bottom where the thumb reaches.
- * The icon is not red (it is not an emergency). In A · Colour it is dark green: icons are green there, and the dark shade
- * keeps it apart from the brand green of the Saved cloud. In B · Hierarchy it is a neutral grey-teal.
+ * The icon is not red (it is not an emergency). It is dark green: icons are green, and the dark shade keeps it apart
+ * from the brand green of the Saved cloud.
  */
 function Failure(p: Common & { icon: string; topTitle: string; title: string; text: string; primary: string; secondary: string; onPrimary: () => void; onSecondary: () => void }) {
   return (
@@ -168,8 +163,8 @@ function Failure(p: Common & { icon: string; topTitle: string; title: string; te
       <TopBar title={p.topTitle} onBack={p.onBack} pill />
       <Body center>
         <Spacer />
-        {/* Neutral grey-teal; A · Colour makes it dark green, the brand's icon colour in a more serious shade (index.css) */}
-        <span data-fail-icon aria-hidden style={{ fontSize: 84, width: 84, height: 84, color: "var(--c-on-surface-var, #666)" }}
+        {/* Dark green, the brand's icon colour in a more serious shade; grey without a colour scheme */}
+        <span data-fail-icon aria-hidden style={{ fontSize: 84, width: 84, height: 84, color: "var(--c-on-primary-container, #666)" }}
           className="material-symbols-outlined flex items-center justify-center leading-none shrink-0">{p.icon}</span>
         <div className="w-[260px] text-center"><Heading>{p.title}</Heading></div>
         <p className="f-r text-[13px] text-[#666] text-center w-[250px]">{p.text}</p>

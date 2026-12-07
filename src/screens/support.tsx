@@ -1,13 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Body, Chevron, Chip, DangerCard, Label, ListItem, Switch, TextLine, TopBar, useRule } from "../ui";
+import { Body, Chevron, Chip, DangerCard, Label, ListItem, Switch, TextLine, TopBar } from "../ui";
 import { HIDDEN_REC, WAY_IN } from "./cover";
 
 const SOON = "Not part of this test";
 
 type Place = { t: string; s: string; c: string; kind: string; icon: string };
 
-// `kind` is the heading the place sits under, in this order. `icon` (Material Symbols) shows what kind of help it is,
-// in version A · Colour only.
+// `kind` is the heading the place sits under, in this order. `icon` (Material Symbols) shows what kind of help it is.
 const PLACES: Place[] = [
   { t: "Veilig Thuis", s: "Advice and reporting", c: "Call", kind: "Mental help", icon: "call" },
   { t: "NEST / Lumens", s: "Support in Eindhoven", c: "Open", kind: "Mental help", icon: "groups" },
@@ -34,7 +33,6 @@ function ExpandRow({ place, open, onToggle, onAction }: { place: Place; open: bo
   const pillSpot = useRef<HTMLSpanElement>(null);
   const buttonSpot = useRef<HTMLDivElement>(null);
   const [spots, setSpots] = useState<{ pill: Box; button: Box } | null>(null);
-  const rule = useRule();
 
   // Measure both spots, and again whenever the card, its top row or a spot changes size (phone width, fonts loading,
   // Roboto loading late: a new font resizes the pill without resizing the card).
@@ -58,8 +56,9 @@ function ExpandRow({ place, open, onToggle, onAction }: { place: Place; open: bo
       className={`relative border-[1.5px] flex flex-col rounded-[14px] w-full shrink-0 transition-[background-color,border-color,box-shadow] ${EASE} ${open ? "border-[#1a1a1a]" : "border-[#c7c7c7]"}`}>
       <button aria-expanded={open} onClick={onToggle}
         className="flex gap-[12px] items-center min-h-[58px] px-[14px] py-[8px] w-full text-left cursor-pointer">
-        {/* A · Colour: an icon for the kind of help, in the brand green like the entry icons on Record (index.css) */}
-        {rule === "colour" && <span data-symbol aria-hidden style={{ fontSize: 24 }} className="material-symbols-outlined flex items-center justify-center size-[24px] leading-none shrink-0 text-[#1a1a1a]">{place.icon}</span>}
+        {/* An icon for the kind of help, in the brand green like the entry icons on Record (index.css). In both versions,
+            so having icons or not doesn't decide the A/B test. */}
+        <span data-symbol aria-hidden style={{ fontSize: 24 }} className="material-symbols-outlined flex items-center justify-center size-[24px] leading-none shrink-0 text-[#1a1a1a]">{place.icon}</span>
         <span className="flex flex-1 flex-col gap-[2px] min-w-0">
           <span className="f-s text-[14px] text-[#1a1a1a]">{place.t}</span>
           <span className="f-r text-[12px] text-[#666]">{place.s}</span>
@@ -109,10 +108,13 @@ export function Resources({ toast }: { toast: (t: string) => void }) {
         {kinds.map((k) => (
           <div key={k} className="contents">
             <Label>{k}</Label>
-            {PLACES.filter((p) => p.kind === k).map((p) => (
-              <ExpandRow key={p.t} place={p} open={openPlace === p.t}
-                onToggle={() => setOpenPlace(openPlace === p.t ? null : p.t)} onAction={() => toast(SOON)} />
-            ))}
+            {/* data-group: one card per kind of help, the places as rows that open inside it (index.css) */}
+            <div data-group className="flex flex-col gap-[12px]">
+              {PLACES.filter((p) => p.kind === k).map((p) => (
+                <ExpandRow key={p.t} place={p} open={openPlace === p.t}
+                  onToggle={() => setOpenPlace(openPlace === p.t ? null : p.t)} onAction={() => toast(SOON)} />
+              ))}
+            </div>
           </div>
         ))}
       </Body>
@@ -128,26 +130,33 @@ export function Settings({ cover, toast, onPracticeTap, onPracticeHold }: {
   const [notif, setNotif] = useState(false);
   const [backup, setBackup] = useState(false);
   const go = () => toast(SOON);
-  // A · Colour: a green icon at the start of each setting, and a blue "Try" pill on the practice rows (they start an
-  // activity, like Call / Open / Read on Resources). B · Hierarchy keeps the plain rows with an arrow.
-  const colour = useRule() === "colour";
-  const icon = (name: string) => (colour ? name : undefined);
-  const practice = colour ? <span data-action-pill><Chip quiet>Try</Chip></span> : <Chevron />;
+  // A green icon at the start of each setting, and a blue "Try" pill on the practice rows (they start an activity, like
+  // Call / Open / Read on Resources). In both versions, so having icons or not doesn't decide the A/B test.
+  const practice = <span data-action-pill><Chip quiet>Try</Chip></span>;
   return (
     <>
       <TopBar title="Settings" />
       <Body fade>
+        {/* data-group: each section is one card with its settings as rows inside, like an inset grouped list (index.css) */}
         <Label>How Nura stays hidden</Label>
-        <ListItem symbol={icon("visibility_off")} title="Hidden behind" sub={cover} trail={<Chevron />} onClick={go} />
+        <div data-group className="flex flex-col gap-[12px]">
+          <ListItem symbol="visibility_off" title="Hidden behind" sub={cover} trail={<Chevron />} onClick={go} />
+        </div>
         <Label>Quick exit</Label>
-        <ListItem symbol={icon("lock")} title="Lock when I leave" trail={<Switch on={lock} onChange={setLock} />} />
-        <ListItem symbol={icon(notif ? "notifications" : "notifications_off")} title="Notifications" sub={notif ? "On, no content shown" : "Off, nothing shows"} trail={<Switch on={notif} onChange={setNotif} />} />
+        <div data-group className="flex flex-col gap-[12px]">
+          <ListItem symbol="lock" title="Lock when I leave" trail={<Switch on={lock} onChange={setLock} />} />
+          <ListItem symbol={notif ? "notifications" : "notifications_off"} title="Notifications" sub={notif ? "On, no content shown" : "Off, nothing shows"} trail={<Switch on={notif} onChange={setNotif} />} />
+        </div>
         {/* The same two gestures as setup's "Your private way in", each with its practice. */}
         <Label>Practice</Label>
-        <ListItem symbol={icon("touch_app")} title={WAY_IN.title} sub={WAY_IN.text(cover)} trail={practice} onClick={onPracticeTap} />
-        <ListItem symbol={icon("mic")} title={HIDDEN_REC.title} sub={HIDDEN_REC.text(cover)} trail={practice} onClick={onPracticeHold} />
+        <div data-group className="flex flex-col gap-[12px]">
+          <ListItem symbol="touch_app" title={WAY_IN.title} sub={WAY_IN.text(cover)} trail={practice} onClick={onPracticeTap} />
+          <ListItem symbol="mic" title={HIDDEN_REC.title} sub={HIDDEN_REC.text(cover)} trail={practice} onClick={onPracticeHold} />
+        </div>
         <Label>Backup</Label>
-        <ListItem symbol={icon("mail")} title="Safe email backup" sub="Optional" trail={<Switch on={backup} onChange={setBackup} />} />
+        <div data-group className="flex flex-col gap-[12px]">
+          <ListItem symbol="mail" title="Safe email backup" sub="Optional" trail={<Switch on={backup} onChange={setBackup} />} />
+        </div>
       </Body>
     </>
   );
