@@ -1,6 +1,6 @@
-import { Body, Button, Chip, CloudDone, Dock, Label, ListItem, TopBar } from "../ui";
+import { Body, Button, Chip, CloudDone, Dock, Label, ListItem, TopBar, useRule } from "../ui";
 import { KIND_ICON, entrySub } from "../data";
-import type { Entry, HomeButtonDesign } from "../data";
+import type { Entry } from "../data";
 
 export type Capture = "note" | "voice" | "camera";
 
@@ -12,20 +12,21 @@ const CAPTURES: { c: Capture; kind: keyof typeof KIND_ICON; label: string }[] = 
 ];
 
 /**
- * The capture buttons on Home. `design` is the Home buttons A/B test (hidden menu), for the 60-30-10 colour rule.
- * The colours of each design live in index.css (Home buttons); this only sets the layout and marks each button.
+ * The capture buttons on Home, per 60-30-10 version (hidden menu). Colour: all three filled. Hierarchy: only the first
+ * filled. The colours of the outlined ones live in index.css ([data-capture]); this only sets the layout.
  */
-export function CaptureButtons({ start, design = "filled" }: { start: (c: Capture) => void; design?: HomeButtonDesign }) {
+export function CaptureButtons({ start }: { start: (c: Capture) => void }) {
+  const rule = useRule();
   return (
     <>
       <Label>Add to your record</Label>
       {CAPTURES.map(({ c, kind, label }, i) => {
-        // "one": only the first (Record your voice) is filled; the other two are off-white with an action-coloured outline.
-        const filled = design === "filled" || (design === "one" && i === 0);
+        // Hierarchy: only the first (Record your voice) is filled; the other two are off-white with an action-coloured outline.
+        const filled = rule === "colour" || i === 0;
         return filled
           ? <Button key={c} size="mid" symbol={KIND_ICON[kind]} onClick={() => start(c)}>{label}</Button>
           : (
-            <button key={c} data-capture={design} onClick={() => start(c)}
+            <button key={c} data-capture onClick={() => start(c)}
               className="border-2 border-[#1a1a1a] flex items-center justify-start gap-[10px] min-h-[54px] px-[16px] py-[6px] rounded-[16px] w-full shrink-0 f-s text-[15px] text-[#1a1a1a] active:scale-[0.99]">
               <span data-capture-icon aria-hidden className="material-symbols-outlined flex items-center justify-center size-[22px] shrink-0 leading-none" style={{ fontSize: 22 }}>{KIND_ICON[kind]}</span>
               {label}
@@ -46,7 +47,7 @@ function Empty() {
 }
 
 /** Status first, capture buttons in the lower half where the thumb reaches. */
-export function Home({ entries, open, start, buttons }: { entries: Entry[]; open: (id: number) => void; start: (c: Capture) => void; buttons?: HomeButtonDesign }) {
+export function Home({ entries, open, start }: { entries: Entry[]; open: (id: number) => void; start: (c: Capture) => void }) {
   const last = entries[0];
   return (
     <>
@@ -63,11 +64,14 @@ export function Home({ entries, open, start, buttons }: { entries: Entry[]; open
         </div>
         <Label>Recent</Label>
         {entries.length === 0 && <Empty />}
-        {entries.slice(0, 2).map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
+        {/* data-recent: the colour version colours the Saved chips of these rows (index.css) */}
+        <div data-recent className="contents">
+          {entries.slice(0, 2).map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
+        </div>
       </Body>
       {/* The capture buttons are the main reason to open the app, so they stay put above the nav bar. Only the content above scrolls. */}
       <Dock>
-        <CaptureButtons start={start} design={buttons} />
+        <CaptureButtons start={start} />
       </Dock>
     </>
   );

@@ -387,13 +387,9 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & :is([data-t="btn-secondary"], [data-t="btn-outline"], [data-t="btn-small"]):hover { background: var(--c-container); }
   & [data-t="btn-small"] { font-size: 13px; }
 
-  /* Home screen layouts (hidden menu → Home screen), for applying 60-30-10. Same pill shape and size as the filled buttons. */
-  & [data-capture] { border-radius: 9999px; border-width: 1px; font-weight: 500; letter-spacing: 0.1px; }
-  /* Layout B: off-white with an outline, the icon on a small circle in the action colour. */
-  & [data-capture="icons"] { background: var(--c-surface); border-color: var(--c-outline); color: var(--c-on-surface); padding-left: 10px; }
-  & [data-capture="icons"] [data-capture-icon] { display: flex; align-items: center; justify-content: center; line-height: 1; width: 34px; height: 34px; border-radius: 9999px; background: var(--c-action); color: var(--c-on-action); font-size: 19px !important; }
-  /* Layout C: the other two off-white, with a border and text in the action colour. */
-  & [data-capture="one"] { background: var(--c-surface); border-color: var(--c-action-ink); color: var(--c-action-ink); }   /* action-ink: readable even where the action colour is pale (Chayn) */
+  /* Home's capture buttons in the hierarchy version (hidden menu → 60-30-10 version): Record your voice filled, the other
+     two off-white with a border and text in the action colour. Same pill shape and size as the filled buttons. */
+  & [data-capture] { border-radius: 9999px; border-width: 1px; font-weight: 500; letter-spacing: 0.1px; background: var(--c-surface); border-color: var(--c-action-ink); color: var(--c-action-ink); }   /* action-ink: readable even where the action colour is pale (Chayn) */
   & [data-capture]:hover { background: var(--c-container); }
 
   /* The panic button is the only red thing in the app */
@@ -483,9 +479,9 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & .bg-\[\#1a1a1a\].text-white.rounded-full.shadow-lg { background: var(--c-inverse); color: var(--c-on-inverse); }
 }
 
-/* ---------- Floating glass nav (hidden menu → Home screen → Layout A) ----------
+/* ---------- Floating glass nav (hidden menu → 60-30-10 version → A · Colour) ----------
    After the new iOS tab bar: the nav bar floats above the content, in a see-through "liquid glass" material (the
-   scheme's card colour at 55%, a strong blur of what scrolls behind it, a light rim and sheen, a soft shadow). The
+   light brand green at 40%, a slight blur of what scrolls behind it, a light rim and sheen, a soft shadow). The
    active tab sits in a wide, fully rounded "lens": a deeper, slightly recessed tint of the brand colour, with the icon
    and label in the brand's dark tone. All labels keep one weight, so nothing shifts on a tap.
    Hide is an action (it leaves Nura), not a page, so it is set apart from the tabs in one of two ways
@@ -496,10 +492,11 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
 [data-phone][data-ds="m3"][data-nav="glass"] {
   --nav-room: 94px;   /* the nav (64 px) + its 12 px gap to the bottom + 18 px air above it */
   /* The glass, used by the pill and by a separate Hide button */
-  /* The glass: mostly clear. A light tint (15%) over a blur of what is behind it, a faint sheen at the top,
-     a thin highlight along the edges where light would catch curved glass, and a soft shadow underneath. */
-  --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.10)),
-    color-mix(in srgb, var(--c-surface) 15%, transparent);
+  /* The glass: tinted, not frosted. The light brand green at 40% over a slight blur of what is behind it (green for
+     the 60-30-10 rule, chosen in testing over an off-white tint), a faint sheen at the top, a thin highlight along the
+     edges where light would catch curved glass, and a soft shadow underneath. */
+  --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.06)),
+    color-mix(in srgb, var(--c-primary-container) 40%, transparent);
   /* Edges: only a hairline catches the light (brighter at the top, fainter at the bottom). No wide inner glow: over a
      plain background that stacked into a thick white frame. */
   --glass-border: 1px solid rgba(255, 255, 255, 0.3);
@@ -507,7 +504,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
     0 10px 28px rgba(20, 20, 20, 0.14), 0 1px 4px rgba(20, 20, 20, 0.08),   /* lifted off the screen */
     inset 0 1px 0 rgba(255, 255, 255, 0.6),                                  /* the light catching the top edge */
     inset 0 -1px 0 rgba(255, 255, 255, 0.15);                               /* and, fainter, the bottom edge */
-  --glass-blur: blur(12px) saturate(1.4);   /* no brightening: over the plain background the glass should almost vanish */
+  --glass-blur: blur(4px) saturate(1.4);   /* tinted, not frosted: only a hint of blur, so what scrolls behind stays readable; no brightening */
 
   & > nav { position: absolute; left: 10px; right: 10px; bottom: 12px; width: auto; z-index: 20; background: transparent; }
   & > nav > div:last-child { padding: 0; align-items: stretch; }
@@ -522,8 +519,8 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
      like in the iOS bar, and "Resources" fits inside it with room to spare. */
   & > nav button:not([data-quick-exit]):has(> span[data-on]) {
     flex-grow: 1.3;
-    background: color-mix(in srgb, var(--c-primary-container) 80%, transparent);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.6);   /* set slightly into the glass */
+    background: var(--c-primary-container);   /* solid, a step stronger than the 40% green glass around it */
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.10), inset 0 0 0 1px color-mix(in srgb, var(--c-primary) 35%, transparent);   /* set slightly into the glass, with a hairline in the brand colour */
   }
   & > nav button:not([data-quick-exit]) > span:is(.bg-\[\#1a1a1a\], [data-on]):first-child { background: transparent; }
   & > nav button:has(> span[data-on]) :is(span[data-icon], .text-\[11px\]) { color: var(--c-on-primary-container); }
@@ -565,3 +562,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
      above a Dock (Home: Recent, above "Add to your record") keeps its fade. */
   & main.fade-bottom:not(:has(~ [data-dock])) { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* A · Colour: the Saved chip on Home's Recent rows in the same pale green as the "All safe and saved" card, with dark
+   green text (about 8.5:1), for the 60-30-10 rule. The rows themselves stay off-white. */
+[data-phone][data-ds="m3"][data-nav="glass"] [data-recent] [data-t="chip"] { background: var(--c-highlight); border-color: transparent; color: var(--c-on-primary-container); }

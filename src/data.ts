@@ -47,20 +47,22 @@ export type MicDesign = (typeof MIC_DESIGNS)[number];
 export const SCHEME_DESIGNS = ["none", "recommended", "chayn", "veiligthuis", "earth", "forest"] as const;
 export type SchemeDesign = (typeof SCHEME_DESIGNS)[number];
 // Home screen layouts A, B and C (hidden menu → Home screen), for applying the 60-30-10 colour rule to Home.
-// The layouts differ in the three capture buttons. filled = A, icons = B, one = C.
-// filled = all three filled in the action colour (about 20% of Home). icons = off-white outlined buttons, only the icons
-// in the action colour (about 4%). one = Record your voice filled, the other two off-white with an action-coloured
-// border and text (about 9%).
-export const HOME_BUTTON_DESIGNS = ["filled", "icons", "one"] as const;
-export type HomeButtonDesign = (typeof HOME_BUTTON_DESIGNS)[number];
-// The Hide button in Layout A's floating glass nav, set apart from the tabs because it is an action, not a page.
+// Two versions of every screen, each applying the 60-30-10 colour rule a different way, to see which users prefer.
+// colour (A) = counted by colour: 60 neutrals (oatmeal, off-white), 30 green, 10 blue. On Home: all three capture
+// buttons filled blue, the floating green glass nav, green Saved chips.
+// hierarchy (B) = counted by layer: 60 background, 30 surfaces (cards, buttons, nav), 10 accent. On Home: only Record
+// your voice filled, the other two off-white with a blue border and text; the plain nav bar.
+// A screen gets its own version through the data-rule attribute on the phone (CSS) or useRule() (ui.tsx).
+export const RULE_DESIGNS = ["colour", "hierarchy"] as const;
+export type Rule = (typeof RULE_DESIGNS)[number];
+// The Hide button in the colour version's floating glass nav, set apart from the tabs because it is an action, not a page.
 // split (A) = one glass pill split in two, like M3's split button. circle (B) = its own round glass button next to the
 // tab pill, like the iOS tab bar's search button.
 export const HIDE_DESIGNS = ["split", "circle"] as const;
 export type HideDesign = (typeof HIDE_DESIGNS)[number];
-export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; homeButtons: HomeButtonDesign; hide: HideDesign };
+export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; rule: Rule; hide: HideDesign };
 
-export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "none", homeButtons: "filled", hide: "split" };
+export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "none", rule: "colour", hide: "split" };
 
 export type Draft = { kind: Kind; seconds: number; incident: string | null };
 
