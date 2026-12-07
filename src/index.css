@@ -563,6 +563,15 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & main.fade-bottom:not(:has(~ [data-dock])) { -webkit-mask-image: none; mask-image: none; }
 }
 
-/* A · Colour: the Saved chip on Home's Recent rows in the same pale green as the "All safe and saved" card, with dark
-   green text (about 8.5:1), for the 60-30-10 rule. The rows themselves stay off-white. */
-[data-phone][data-ds="m3"][data-nav="glass"] [data-recent] [data-t="chip"] { background: var(--c-highlight); border-color: transparent; color: var(--c-on-primary-container); }
+/* ---------- A · Colour (hidden menu → 60-30-10 version): more green, for 60 neutrals / 30 green / 10 blue ---------- */
+/* Saved chips, on every screen: the pale green of the "All safe and saved" card, with dark green text (about 8.5:1) */
+[data-phone][data-ds="m3"][data-rule="colour"] [data-t="chip"] { background: var(--c-highlight); border-color: transparent; color: var(--c-on-primary-container); }
+/* Home and Record: the summary card at the top as a Material 3 elevated card: no border, lifted by a level 1 shadow, in a
+   light green tint (the summary card's pale green mixed 60/40 with off-white). */
+[data-phone][data-ds="m3"][data-rule="colour"] [data-summary] {
+  background: color-mix(in srgb, var(--c-highlight) 60%, var(--c-surface)); border-color: transparent;
+  box-shadow: 0 1px 2px rgba(38, 52, 58, 0.30), 0 1px 3px 1px rgba(38, 52, 58, 0.15);   /* M3 elevation level 1 */
+}
+/* Action pills take the action colour: a blue outline and blue text, not filled, so they never outshout the main button.
+   Resources: Call / Open / Read (closed as the small pill, open as the big button). Settings: Try on the practice rows. */
+[data-phone][data-ds="m3"][data-rule="colour"] :is([data-place-action], [data-action-pill] > [data-t]) { border-color: var(--c-action-ink); color: var(--c-action-ink); }

@@ -1,17 +1,18 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Body, Chevron, Chip, DangerCard, Label, ListItem, Switch, TextLine, TopBar } from "../ui";
+import { Body, Chevron, Chip, DangerCard, Label, ListItem, Switch, TextLine, TopBar, useRule } from "../ui";
 import { HIDDEN_REC, WAY_IN } from "./cover";
 
 const SOON = "Not part of this test";
 
-type Place = { t: string; s: string; c: string; kind: string };
+type Place = { t: string; s: string; c: string; kind: string; icon: string };
 
-// `kind` is the heading the place sits under, in this order.
+// `kind` is the heading the place sits under, in this order. `icon` (Material Symbols) shows what kind of help it is,
+// in version A · Colour only.
 const PLACES: Place[] = [
-  { t: "Veilig Thuis", s: "Advice and reporting", c: "Call", kind: "Mental help" },
-  { t: "NEST / Lumens", s: "Support in Eindhoven", c: "Open", kind: "Mental help" },
-  { t: "Police", s: "Reporting abuse", c: "Open", kind: "Legal help" },
-  { t: "Your rights", s: "Plain-language guide", c: "Read", kind: "Legal help" },
+  { t: "Veilig Thuis", s: "Advice and reporting", c: "Call", kind: "Mental help", icon: "call" },
+  { t: "NEST / Lumens", s: "Support in Eindhoven", c: "Open", kind: "Mental help", icon: "groups" },
+  { t: "Police", s: "Reporting abuse", c: "Open", kind: "Legal help", icon: "local_police" },
+  { t: "Your rights", s: "Plain-language guide", c: "Read", kind: "Legal help", icon: "menu_book" },
 ];
 
 type Box = { top: number; left: number; width: number; height: number };
@@ -33,6 +34,7 @@ function ExpandRow({ place, open, onToggle, onAction }: { place: Place; open: bo
   const pillSpot = useRef<HTMLSpanElement>(null);
   const buttonSpot = useRef<HTMLDivElement>(null);
   const [spots, setSpots] = useState<{ pill: Box; button: Box } | null>(null);
+  const rule = useRule();
 
   // Measure both spots, and again whenever the card, its top row or a spot changes size (phone width, fonts loading,
   // Roboto loading late: a new font resizes the pill without resizing the card).
@@ -56,6 +58,8 @@ function ExpandRow({ place, open, onToggle, onAction }: { place: Place; open: bo
       className={`relative border-[1.5px] flex flex-col rounded-[14px] w-full shrink-0 transition-[background-color,border-color,box-shadow] ${EASE} ${open ? "border-[#1a1a1a]" : "border-[#c7c7c7]"}`}>
       <button aria-expanded={open} onClick={onToggle}
         className="flex gap-[12px] items-center min-h-[58px] px-[14px] py-[8px] w-full text-left cursor-pointer">
+        {/* A · Colour: an icon for the kind of help, in the brand green like the entry icons on Record (index.css) */}
+        {rule === "colour" && <span data-symbol aria-hidden style={{ fontSize: 24 }} className="material-symbols-outlined flex items-center justify-center size-[24px] leading-none shrink-0 text-[#1a1a1a]">{place.icon}</span>}
         <span className="flex flex-1 flex-col gap-[2px] min-w-0">
           <span className="f-s text-[14px] text-[#1a1a1a]">{place.t}</span>
           <span className="f-r text-[12px] text-[#666]">{place.s}</span>
@@ -78,7 +82,7 @@ function ExpandRow({ place, open, onToggle, onAction }: { place: Place; open: bo
 
       {/* The pill that becomes the button. Closed it is a quiet chip (tapping it opens the card); open it is the outline button. */}
       <button type="button" onClick={open ? onAction : onToggle} tabIndex={open ? 0 : -1} aria-hidden={!open || undefined}
-        data-t={open ? "btn-outline" : "chip-quiet"}
+        data-t={open ? "btn-outline" : "chip-quiet"} data-place-action
         style={box ? { top: box.top, left: box.left, width: box.width, height: box.height } : { visibility: "hidden" }}
         className={`absolute flex items-center justify-center whitespace-nowrap overflow-hidden transition-all ${EASE} ${open
           ? "border-2 rounded-[16px] border-[#1a1a1a] text-[#1a1a1a] f-s text-[15px] hover:bg-[#f5f5f5]"
@@ -124,21 +128,26 @@ export function Settings({ cover, toast, onPracticeTap, onPracticeHold }: {
   const [notif, setNotif] = useState(false);
   const [backup, setBackup] = useState(false);
   const go = () => toast(SOON);
+  // A · Colour: a green icon at the start of each setting, and a blue "Try" pill on the practice rows (they start an
+  // activity, like Call / Open / Read on Resources). B · Hierarchy keeps the plain rows with an arrow.
+  const colour = useRule() === "colour";
+  const icon = (name: string) => (colour ? name : undefined);
+  const practice = colour ? <span data-action-pill><Chip quiet>Try</Chip></span> : <Chevron />;
   return (
     <>
       <TopBar title="Settings" />
       <Body fade>
         <Label>How Nura stays hidden</Label>
-        <ListItem title="Hidden behind" sub={cover} trail={<Chevron />} onClick={go} />
+        <ListItem symbol={icon("visibility_off")} title="Hidden behind" sub={cover} trail={<Chevron />} onClick={go} />
         <Label>Quick exit</Label>
-        <ListItem title="Lock when I leave" trail={<Switch on={lock} onChange={setLock} />} />
-        <ListItem title="Notifications" sub={notif ? "On, no content shown" : "Off, nothing shows"} trail={<Switch on={notif} onChange={setNotif} />} />
+        <ListItem symbol={icon("lock")} title="Lock when I leave" trail={<Switch on={lock} onChange={setLock} />} />
+        <ListItem symbol={icon(notif ? "notifications" : "notifications_off")} title="Notifications" sub={notif ? "On, no content shown" : "Off, nothing shows"} trail={<Switch on={notif} onChange={setNotif} />} />
         {/* The same two gestures as setup's "Your private way in", each with its practice. */}
         <Label>Practice</Label>
-        <ListItem title={WAY_IN.title} sub={WAY_IN.text(cover)} trail={<Chevron />} onClick={onPracticeTap} />
-        <ListItem title={HIDDEN_REC.title} sub={HIDDEN_REC.text(cover)} trail={<Chevron />} onClick={onPracticeHold} />
+        <ListItem symbol={icon("touch_app")} title={WAY_IN.title} sub={WAY_IN.text(cover)} trail={practice} onClick={onPracticeTap} />
+        <ListItem symbol={icon("mic")} title={HIDDEN_REC.title} sub={HIDDEN_REC.text(cover)} trail={practice} onClick={onPracticeHold} />
         <Label>Backup</Label>
-        <ListItem title="Safe email backup" sub="Optional" trail={<Switch on={backup} onChange={setBackup} />} />
+        <ListItem symbol={icon("mail")} title="Safe email backup" sub="Optional" trail={<Switch on={backup} onChange={setBackup} />} />
       </Body>
     </>
   );

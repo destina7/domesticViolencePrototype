@@ -48,11 +48,13 @@ export function Case({ entries, open, onAdd }: { entries: Entry[]; open: (id: nu
       <TopBar title="Your record" />
       <Body>
         {/* The same cloud as Home and Saved: the record is saved online, so deleting the app does not delete it. */}
-        <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[12px] rounded-[16px] shrink-0">
+        {/* Laid out like the card on Home: a title and two lines */}
+        <div data-t="card-strong" data-summary className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[14px] rounded-[16px] shrink-0">
           <CloudDone size={36} />
-          <div className="flex flex-col gap-[4px]">
-            <p className="f-b text-[16px]">{entries.length} {entries.length === 1 ? "entry" : "entries"} · {events} {events === 1 ? "event" : "events"}</p>
-            <p className="f-r text-[11px] text-[#666]">Safely saved online, since 1 Oct</p>
+          <div className="flex flex-col gap-[2px]">
+            <p className="f-s text-[15px]">{entries.length} {entries.length === 1 ? "entry" : "entries"} · {events} {events === 1 ? "event" : "events"}</p>
+            <p className="f-r text-[12px] text-[#1a1a1a]">Safely saved online, not on this phone</p>
+            <p className="f-r text-[12px] text-[#666]">{entries.length} {entries.length === 1 ? "entry" : "entries"} · since 1 Oct</p>
           </div>
         </div>
         {groups.map(([name, list]) => (

@@ -1,4 +1,4 @@
-import { Body, Button, Chip, CloudDone, Dock, Label, ListItem, TopBar, useRule } from "../ui";
+import { Body, Button, Chip, CloudDone, Dock, Label, ListItem, useRule } from "../ui";
 import { KIND_ICON, entrySub } from "../data";
 import type { Entry } from "../data";
 
@@ -51,9 +51,11 @@ export function Home({ entries, open, start }: { entries: Entry[]; open: (id: nu
   const last = entries[0];
   return (
     <>
-      <TopBar title="Home" />
+      {/* No visible title: the nav bar already shows Home, and the card is a stronger start. Kept for screen readers. */}
+      <h1 className="sr-only">Home</h1>
+      <div aria-hidden className="h-[8px] shrink-0" />
       <Body fade>
-        <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[14px] rounded-[16px] shrink-0">
+        <div data-t="card-strong" data-summary className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[14px] rounded-[16px] shrink-0">
           {/* A cloud, not a plain check: the entries are saved online, so deleting the app does not delete them. */}
           <CloudDone size={36} />
           <div className="flex flex-col gap-[2px]">
@@ -64,10 +66,7 @@ export function Home({ entries, open, start }: { entries: Entry[]; open: (id: nu
         </div>
         <Label>Recent</Label>
         {entries.length === 0 && <Empty />}
-        {/* data-recent: the colour version colours the Saved chips of these rows (index.css) */}
-        <div data-recent className="contents">
-          {entries.slice(0, 2).map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
-        </div>
+        {entries.slice(0, 2).map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
       </Body>
       {/* The capture buttons are the main reason to open the app, so they stay put above the nav bar. Only the content above scrolls. */}
       <Dock>
