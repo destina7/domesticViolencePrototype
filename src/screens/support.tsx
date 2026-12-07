@@ -129,8 +129,7 @@ export function Settings({ cover, toast, onPracticeTap, onPracticeHold }: {
       <TopBar title="Settings" />
       <Body fade>
         <Label>How Nura stays hidden</Label>
-        <ListItem title="Cover app" sub={cover} trail={<Chevron />} onClick={go} />
-        <ListItem title="Way in" sub={WAY_IN.text(cover)} trail={<Chevron />} onClick={go} />
+        <ListItem title="Hidden behind" sub={cover} trail={<Chevron />} onClick={go} />
         <Label>Quick exit</Label>
         <ListItem title="Lock when I leave" trail={<Switch on={lock} onChange={setLock} />} />
         <ListItem title="Notifications" sub={notif ? "On, no content shown" : "Off, nothing shows"} trail={<Switch on={notif} onChange={setNotif} />} />
