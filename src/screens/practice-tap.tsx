@@ -10,16 +10,14 @@ import { PracticeEnd, PracticeStrip, buzz } from "./practice";
  *
  * The taps count the same way as the real thing: 3 taps within 3 s of the first one, otherwise the count starts over.
  * Round 1, guided: a tooltip points at the ring, counts the taps ("1 of 3"), and says what went wrong.
- * Round 2, as it really looks: no tooltip. Only after two misses (or a long wait) a quiet nudge appears.
+ * Round 2, "Now without help": no tips, no halo, nothing that reacts to a miss. Only Back stays.
  */
 
 const HINT_AFTER_MS = 1500;  // round 1: no tap for this long → show "Tap the progress bar 3 times"
-const NUDGE_AFTER_MS = 6000; // round 2: no tap for this long → show the quiet nudge
-const NUDGE_AFTER_MISSES = 2;
 const OPEN_DELAY_MS = 500;   // after the 3rd tap, a short pause before "That's it", so the last tap is seen to land
 
 type Phase = "play" | "nice" | "next" | "done";
-type Tip = "hint" | "one" | "two" | "slow" | "elsewhere" | "nudge" | null;
+type Tip = "hint" | "one" | "two" | "slow" | "elsewhere" | null;
 
 const TIPS: Record<Exclude<Tip, null>, string> = {
   hint: `Tap the progress bar ${TAPS} times`,
@@ -27,7 +25,6 @@ const TIPS: Record<Exclude<Tip, null>, string> = {
   two: "2 of 3, one more",
   slow: "A bit quicker: 3 taps within 3 seconds",
   elsewhere: "Tap the progress bar, here",
-  nudge: "Not quite. Tap the progress bar 3 times, quickly.",
 };
 
 /** `onExit(learned)`: learned is true once round 1 was done, so setup can mark the card as tried. */
@@ -38,20 +35,19 @@ export function TapPractice({ cover, toast, onExit }: { cover: string; toast: (t
   const learned = useRef(false);
   const exit = useRef(onExit);
   exit.current = onExit;
-  const s = useRef({ count: 0, misses: 0, lastTap: 0, done: false });
+  const s = useRef({ count: 0, lastTap: 0, done: false });
   const windowTimer = useRef(0);
 
   // One round: wait for 3 quick taps on the ring. Hints appear when nobody is tapping.
   useEffect(() => {
     if (phase !== "play") return;
-    Object.assign(s.current, { count: 0, misses: 0, lastTap: performance.now(), done: false });
+    Object.assign(s.current, { count: 0, lastTap: performance.now(), done: false });
     setTip(null);
     const id = window.setInterval(() => {
       const t = s.current;
       if (t.done || t.count > 0) return;
       const idle = performance.now() - t.lastTap;
       if (round === 1 && idle > HINT_AFTER_MS) setTip((x) => x ?? "hint");
-      if (round === 2 && (t.misses >= NUDGE_AFTER_MISSES || idle > NUDGE_AFTER_MS)) setTip("nudge");
     }, 200);
     return () => { window.clearInterval(id); window.clearTimeout(windowTimer.current); };
   }, [phase, round]);
@@ -66,10 +62,8 @@ export function TapPractice({ cover, toast, onExit }: { cover: string; toast: (t
       windowTimer.current = window.setTimeout(() => {
         if (t.done) return;
         t.count = 0;
-        t.misses += 1;
         t.lastTap = performance.now();
         if (round === 1) setTip("slow");
-        else if (t.misses >= NUDGE_AFTER_MISSES) setTip("nudge");
       }, WINDOW_MS);
     }
     if (t.count >= TAPS) {
@@ -111,7 +105,8 @@ export function TapPractice({ cover, toast, onExit }: { cover: string; toast: (t
   const guided = round === 1;
   // Round 1 pulses a halo around the ring while waiting or after a mistake, to point at it.
   const pulse = guided && (tip === "hint" || tip === "slow" || tip === "elsewhere");
-  const shown = tip && (guided || tip === "nudge") ? tip : null;
+  // Round 2 shows no tips at all: it works like the real thing.
+  const shown = guided ? tip : null;
 
   const overlay = (
     <>
@@ -122,10 +117,9 @@ export function TapPractice({ cover, toast, onExit }: { cover: string; toast: (t
       )}
       {/* Tooltip under the ring, its arrow pointing up at it. Left-aligned to the ring: centred, it would run off the screen. */}
       {shown && (
-        <span data-practice-tip role="status" className={`absolute left-[-6px] top-[calc(100%+14px)] z-10 w-max max-w-[280px] pointer-events-none rounded-[10px] px-[12px] py-[7px] text-[13px] ${
-          guided ? "bg-[#1a1a1a] text-white f-s" : "bg-white text-[#666] f-r border-[1.5px] border-[#c7c7c7]"}`}>
+        <span data-practice-tip role="status" className="absolute left-[-6px] top-[calc(100%+14px)] z-10 w-max max-w-[280px] pointer-events-none rounded-[10px] px-[12px] py-[7px] text-[13px] bg-[#1a1a1a] text-white f-s">
           {TIPS[shown]}
-          {guided && <span className="absolute left-[42px] -translate-x-1/2 bottom-full size-0 border-x-[6px] border-x-transparent border-b-[6px] border-b-[#1a1a1a]" />}
+          <span className="absolute left-[42px] -translate-x-1/2 bottom-full size-0 border-x-[6px] border-x-transparent border-b-[6px] border-b-[#1a1a1a]" />
         </span>
       )}
     </>

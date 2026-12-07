@@ -10,23 +10,20 @@ import { PracticeEnd, PracticeStrip } from "./practice";
  *
  * Round 1, guided: a tooltip points at the ring, says "Keep holding…" while the finger is down, and says what went
  *   wrong when it lets go too early.
- * Round 2, as it really looks: no tooltip. Only after two misses (or a long wait) a quiet nudge appears.
+ * Round 2, "Now without help": no tips, no halo, nothing that reacts to a miss. Only Back stays.
  */
 
 const HINT_AFTER_MS = 1500;  // round 1: no touch for this long → show the hint
-const NUDGE_AFTER_MS = 6000; // round 2: no touch for this long → show the quiet nudge
-const NUDGE_AFTER_MISSES = 2;
 const DONE_DELAY_MS = 500;   // after the hold works, a short pause before "That's it"
 
 type Phase = "play" | "nice" | "next" | "done";
-type Tip = "hint" | "holding" | "short" | "elsewhere" | "nudge" | null;
+type Tip = "hint" | "holding" | "short" | "elsewhere" | null;
 
 const TIPS: Record<Exclude<Tip, null>, string> = {
   hint: "Hold the progress bar for 3 seconds",
   holding: "Keep holding…",
   short: "Hold it a bit longer: 3 seconds",
   elsewhere: "Hold the progress bar, here",
-  nudge: "Not quite. Hold the progress bar for 3 seconds.",
 };
 
 /** `onExit(learned)`: learned is true once round 1 was done, so setup can mark the card as tried. */
@@ -37,19 +34,18 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
   const learned = useRef(false);
   const exit = useRef(onExit);
   exit.current = onExit;
-  const s = useRef({ holding: false, misses: 0, lastTouch: 0, done: false });
+  const s = useRef({ holding: false, lastTouch: 0, done: false });
 
   // One round: wait for a 3 s hold on the ring. Hints appear when nobody is touching it.
   useEffect(() => {
     if (phase !== "play") return;
-    Object.assign(s.current, { holding: false, misses: 0, lastTouch: performance.now(), done: false });
+    Object.assign(s.current, { holding: false, lastTouch: performance.now(), done: false });
     setTip(null);
     const id = window.setInterval(() => {
       const t = s.current;
       if (t.done || t.holding) return;
       const idle = performance.now() - t.lastTouch;
       if (round === 1 && idle > HINT_AFTER_MS) setTip((x) => x ?? "hint");
-      if (round === 2 && (t.misses >= NUDGE_AFTER_MISSES || idle > NUDGE_AFTER_MS)) setTip("nudge");
     }, 200);
     return () => window.clearInterval(id);
   }, [phase, round]);
@@ -82,10 +78,8 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
     const t = s.current;
     if (t.done || !t.holding) return;
     t.holding = false;
-    t.misses += 1;
     t.lastTouch = performance.now();
     if (round === 1) setTip("short");
-    else if (t.misses >= NUDGE_AFTER_MISSES) setTip("nudge");
   };
 
   const strip = <PracticeStrip round={phase === "play" ? round : null} onBack={() => exit.current(learned.current)} />;
@@ -106,7 +100,8 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
   const guided = round === 1;
   // Round 1 pulses a halo around the ring while waiting or after a mistake, to point at it.
   const pulse = guided && (tip === "hint" || tip === "short" || tip === "elsewhere");
-  const shown = tip && (guided || tip === "nudge") ? tip : null;
+  // Round 2 shows no tips at all: it works like the real thing.
+  const shown = guided ? tip : null;
 
   const overlay = (
     <>
@@ -117,10 +112,9 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
       )}
       {/* Tooltip under the ring, its arrow pointing up at it. Left-aligned to the ring: centred, it would run off the screen. */}
       {shown && (
-        <span data-practice-tip role="status" className={`absolute left-[-6px] top-[calc(100%+14px)] z-10 w-max max-w-[280px] pointer-events-none rounded-[10px] px-[12px] py-[7px] text-[13px] ${
-          guided ? "bg-[#1a1a1a] text-white f-s" : "bg-white text-[#666] f-r border-[1.5px] border-[#c7c7c7]"}`}>
+        <span data-practice-tip role="status" className="absolute left-[-6px] top-[calc(100%+14px)] z-10 w-max max-w-[280px] pointer-events-none rounded-[10px] px-[12px] py-[7px] text-[13px] bg-[#1a1a1a] text-white f-s">
           {TIPS[shown]}
-          {guided && <span className="absolute left-[42px] -translate-x-1/2 bottom-full size-0 border-x-[6px] border-x-transparent border-b-[6px] border-b-[#1a1a1a]" />}
+          <span className="absolute left-[42px] -translate-x-1/2 bottom-full size-0 border-x-[6px] border-x-transparent border-b-[6px] border-b-[#1a1a1a]" />
         </span>
       )}
     </>
