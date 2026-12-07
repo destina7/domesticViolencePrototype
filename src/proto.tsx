@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Label } from "./ui";
 import type { Options } from "./data";
 
-export type Jump = "warn" | "signin" | "lock" | "coverApp" | "home" | "case" | "caseEmpty" | "resources" | "settings";
+export type Jump = "warn" | "signin" | "coverApp" | "home" | "case" | "caseEmpty" | "resources" | "settings";
 
 type Row<K extends keyof Options> = { key: K; title: string; choices: [Options[K], string][] };
 
@@ -13,7 +13,7 @@ const ROWS: Row<keyof Options>[] = [
 ] as Row<keyof Options>[];
 
 const JUMPS: [Jump, string][] = [
-  ["warn", "Setup"], ["signin", "Sign in"], ["lock", "Lock screen"], ["coverApp", "Cover app (quick exit)"], ["home", "Home"], ["case", "Case"], ["caseEmpty", "Case, empty"],
+  ["warn", "Setup"], ["signin", "Sign in"], ["coverApp", "Cover app (quick exit)"], ["home", "Home"], ["case", "Case"], ["caseEmpty", "Case, empty"],
   ["resources", "Resources"], ["settings", "Settings"],
 ];
 

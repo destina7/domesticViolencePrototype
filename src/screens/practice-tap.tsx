@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Bloom, TAPS, WINDOW_MS } from "./cover";
-import { PracticeEnd, buzz } from "./practice";
+import { PracticeEnd, PracticeStrip, buzz } from "./practice";
 
 /*
- * Guided practice for "tap the progress bar in Bloom 3 times", opened from setup (Your private way in → Try now)
- * and from Settings → Practice. It is the real Bloom screen (screens/cover.tsx) with a practice strip on top, but a
- * separate screen on purpose: the real one must never show tips or the word Nura, because anyone holding the phone
- * would see them.
+ * Guided practice for "tap the progress bar in Bloom 3 times" (the way into Nura), opened from setup (Your private
+ * way in → Try now) and from Settings → Practice. The hidden recording has its own practice (screens/practice-hold.tsx).
+ * It is the real Bloom screen (screens/cover.tsx) with a practice strip on top, but a separate screen on purpose: the
+ * real one must never show tips or the word Nura, because anyone holding the phone would see them.
  *
  * The taps count the same way as the real thing: 3 taps within 3 s of the first one, otherwise the count starts over.
  * Round 1, guided: a tooltip points at the ring, counts the taps ("1 of 3"), and says what went wrong.
@@ -93,19 +93,7 @@ export function TapPractice({ cover, toast, onExit }: { cover: string; toast: (t
     setTip("elsewhere");
   };
 
-  // A strip above Bloom, so Back and the round never sit on top of the cover app's own title.
-  const strip = (
-    <div className="flex items-center justify-between shrink-0 px-[12px] pt-[4px] w-full max-w-[560px] mx-auto">
-      <button data-practice-back onClick={() => exit.current(learned.current)}
-        className="flex items-center gap-[4px] h-[36px] pl-[6px] pr-[12px] rounded-full f-m text-[13px] text-[#1a1a1a] hover:bg-[#ebebeb]">
-        <span data-symbol aria-hidden className="material-symbols-outlined leading-none" style={{ fontSize: 20 }}>arrow_back</span>
-        Back
-      </button>
-      {phase === "play" && (
-        <span data-practice-label className="f-m text-[11px] tracking-[0.6px] uppercase text-[#999]">Practice · {round} of 2</span>
-      )}
-    </div>
-  );
+  const strip = <PracticeStrip round={phase === "play" ? round : null} onBack={() => exit.current(learned.current)} />;
 
   if (phase !== "play") {
     return (

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Body, Chevron, Chip, DangerCard, Label, ListItem, Switch, TextLine, TopBar } from "../ui";
-import { WAY_IN } from "./lock";
+import { HIDDEN_REC, WAY_IN } from "./cover";
 
 const SOON = "Not part of this test";
 
@@ -116,9 +116,9 @@ export function Resources({ toast }: { toast: (t: string) => void }) {
   );
 }
 
-/** `onPracticeTap` and `onPracticeLoading` open the guided practices for the two ways in (the same ones as in setup). */
-export function Settings({ cover, toast, onPracticeTap, onPracticeLoading }: {
-  cover: string; toast: (t: string) => void; onPracticeTap: () => void; onPracticeLoading: () => void;
+/** `onPracticeTap` and `onPracticeHold` replay the guided practices for the way in and the hidden recording (the same ones as in setup). */
+export function Settings({ cover, toast, onPracticeTap, onPracticeHold }: {
+  cover: string; toast: (t: string) => void; onPracticeTap: () => void; onPracticeHold: () => void;
 }) {
   const [lock, setLock] = useState(true);
   const [notif, setNotif] = useState(false);
@@ -134,10 +134,10 @@ export function Settings({ cover, toast, onPracticeTap, onPracticeLoading }: {
         <Label>Quick exit</Label>
         <ListItem title="Lock when I leave" trail={<Switch on={lock} onChange={setLock} />} />
         <ListItem title="Notifications" sub={notif ? "On, no content shown" : "Off, nothing shows"} trail={<Switch on={notif} onChange={setNotif} />} />
-        {/* The same two ways in as setup's "Your private way in", each with its practice. */}
+        {/* The same two gestures as setup's "Your private way in", each with its practice. */}
         <Label>Practice</Label>
-        <ListItem title="Press the progress bar" sub={`Press the progress bar in ${cover} 3 times`} trail={<Chevron />} onClick={onPracticeTap} />
-        <ListItem title={WAY_IN.title} sub={WAY_IN.text(cover)} trail={<Chevron />} onClick={onPracticeLoading} />
+        <ListItem title={WAY_IN.title} sub={WAY_IN.text(cover)} trail={<Chevron />} onClick={onPracticeTap} />
+        <ListItem title={HIDDEN_REC.title} sub={HIDDEN_REC.text(cover)} trail={<Chevron />} onClick={onPracticeHold} />
         <Label>Backup</Label>
         <ListItem title="Safe email backup" sub="Optional" trail={<Switch on={backup} onChange={setBackup} />} />
       </Body>

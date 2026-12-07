@@ -30,6 +30,10 @@ export const WINDOW_MS = 3000;
 // Holding the ring this long starts a hidden voice recording (the emergency way to record without opening Nura).
 export const REC_HOLD_MS = 3000;
 
+/** How the two gestures are described, the same in setup, Settings and the practices. */
+export const WAY_IN = { title: "Press the progress bar", text: (cover: string) => `Press the progress bar in ${cover} 3 times` };
+export const HIDDEN_REC = { title: "Hold the progress bar", text: (cover: string) => `Hold the progress bar in ${cover} for 3 seconds to record in secret` };
+
 /** A short buzz on Android, the only sign a hidden recording started. iPhones do not let websites vibrate. */
 function buzz() {
   try { navigator.vibrate?.(60); } catch { /* not supported */ }
@@ -94,8 +98,8 @@ function HabitRow({ habit, onToggle }: { habit: Habit; onToggle: () => void }) {
 }
 
 /** Bloom, the habit tracker cover app. A working habit list, so it holds up when someone pokes around in it.
- *  Titled with the cover picked in setup, so it matches the lock screen; only the habit tracker is designed so far.
- *  Shared with the tap practice, which passes `ringOverlay` (its tooltip and halo) and handles the taps itself. */
+ *  Titled with the cover picked in setup; only the habit tracker is designed so far.
+ *  Shared with the two practices, which pass `ringOverlay` (their tooltip and halo) and handle the taps and holds themselves. */
 export function Bloom({ name, toast, onRingTap, onRingHold, ringOverlay }: { name: string; toast: (t: string) => void; onRingTap: () => void; onRingHold?: () => void; ringOverlay?: ReactNode }) {
   const [habits, setHabits] = useState(HABITS);
   const done = habits.filter((h) => h.done).length;
@@ -124,7 +128,7 @@ export function Bloom({ name, toast, onRingTap, onRingHold, ringOverlay }: { nam
   );
 }
 
-/** Where quick exit, a wrong PIN and the finished loading screen all lead.
+/** What anyone sees when they open the app, and where quick exit leads.
  *  Tapping the ring 3 times opens Nura (`onUnlock`); holding it 3 s starts a hidden recording (`onRecord`). */
 export function CoverApp({ cover, toast, onUnlock, onRecord }: { cover: string; toast: (t: string) => void; onUnlock: () => void; onRecord: () => void }) {
   const taps = useRef({ count: 0, first: 0 });

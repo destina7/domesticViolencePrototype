@@ -11,13 +11,12 @@ import { Camera, MicDenied, Note, Saved, UploadFailed, Voice } from "./screens/c
 import type { Recording } from "./screens/capture";
 import { Case, EntryDetail } from "./screens/case";
 import { Resources, Settings } from "./screens/support";
-import { FakeLoading } from "./screens/lock";
 import { CoverApp } from "./screens/cover";
-import { LoadingPractice } from "./screens/practice";
 import { TapPractice } from "./screens/practice-tap";
+import { HoldPractice } from "./screens/practice-hold";
 
 type Screen =
-  | "warn" | "cover" | "way" | "practiceLoading" | "practiceTap" | "signin" | "lock" | "coverApp"
+  | "warn" | "cover" | "way" | "practiceTap" | "practiceHold" | "signin" | "coverApp"
   | "home" | "case" | "entry" | "resources" | "settings"
   | "note" | "voice" | "camera" | "saved" | "micDenied" | "uploadFailed";
 type Capture = "note" | "voice" | "camera";
@@ -38,7 +37,7 @@ function loadOptions(): Options {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       // Only the Mic Toggle and the colour scheme are remembered. Choices for options that user testing settled (Resources,
-      // Case empty, lock screen, the loading screen's way in, demo hints, themes, design system) are ignored.
+      // Case empty, lock screen, the loading screen, demo hints, themes, design system) are ignored.
       const { micDot, scheme } = JSON.parse(raw);
       return {
         ...DEFAULT_OPTIONS,
@@ -91,10 +90,8 @@ export default function App() {
       setRealMic(false);
     };
   }, [recording, opt.micDot]);
-  // Bumped on every jump from the hidden menu, so jumping to the lock screen again starts it fresh (bar at 0).
-  const [visit, setVisit] = useState(0);
-  // Set once they have done a way-in practice (at least round 1), so its setup card stays marked.
-  const [loadingTried, setLoadingTried] = useState(false);
+  // Set once they have done a practice (at least round 1), so its setup card stays marked.
+  const [holdTried, setHoldTried] = useState(false);
   const [tapTried, setTapTried] = useState(false);
   const [toastText, toast] = useToast();
 
@@ -118,7 +115,7 @@ export default function App() {
   // Quick exit drops straight into the cover app, as if Nura was never open.
   const quickExit = () => { setHistory([]); setScreen("coverApp"); };
   const homeToAdd = () => { setHistory([]); setScreen("home"); };
-  // Every way into Nura (the loading screen's way in, Bloom's 3 taps) lands on Home, or on the recording if there is one.
+  // The way into Nura (Bloom's 3 taps) lands on Home, or on the recording if there is one.
   const openNura = () => { setHistory([]); setScreen(rec !== null ? "voice" : "home"); };
   const openEntry = (id: number) => { setDetailId(id); go("entry"); };
 
@@ -141,7 +138,6 @@ export default function App() {
 
   const jump = (j: Jump) => {
     setHistory([]);
-    setVisit((v) => v + 1);
     if (j === "caseEmpty") { setEntries([]); setScreen("case"); return; }
     if (entries.length === 0) setEntries(SEED);
     setScreen(j);
@@ -151,7 +147,7 @@ export default function App() {
   const reset = () => {
     setOpt({ ...DEFAULT_OPTIONS, micDot: opt.micDot });
     setEntries(SEED); setCover("Bloom"); setDetailId(null);
-    setDraft({ kind: "Voice note", seconds: 0, incident: null }); setRec(null); setLoadingTried(false); setTapTried(false);
+    setDraft({ kind: "Voice note", seconds: 0, incident: null }); setRec(null); setHoldTried(false); setTapTried(false);
     setHistory([]); setScreen("warn");
   };
 
@@ -162,28 +158,24 @@ export default function App() {
     case "warn": view = <Welcome onContinue={() => go("cover")} toast={toast} />; break;
     case "cover": view = <CoverChoice cover={cover} setCover={setCover} onContinue={() => go("way")} />; break;
     case "way": view = <WayIn cover={cover} onContinue={() => go("signin")}
-      tapTried={tapTried} onTryTap={() => go("practiceTap")} loadingTried={loadingTried} onTryLoading={() => go("practiceLoading")} />; break;
+      tapTried={tapTried} onTryTap={() => go("practiceTap")} holdTried={holdTried} onTryHold={() => go("practiceHold")} />; break;
     // Guided practice (two rounds), from setup or Settings. Back, or finishing, returns to where it was opened;
     // the setup card is marked once round 1 is done.
-    case "practiceLoading":
-      view = <LoadingPractice cover={cover} onExit={(learned) => { if (learned) setLoadingTried(true); back(); }} />;
-      break;
     case "practiceTap":
       view = <TapPractice cover={cover} toast={toast} onExit={(learned) => { if (learned) setTapTried(true); back(); }} />;
       break;
+    case "practiceHold":
+      view = <HoldPractice cover={cover} toast={toast} onExit={(learned) => { if (learned) setHoldTried(true); back(); }} />;
+      break;
     case "signin":
       view = <SignIn failOnce={opt.sim === "password"} onFailed={clearSim} onSignIn={() => { setHistory([]); setScreen("home"); }} />;
-      break;
-    case "lock":
-      view = <FakeLoading key={visit} cover={cover}
-        onUnlock={openNura} onDone={() => setScreen("coverApp")} />;
       break;
     case "coverApp": view = <CoverApp cover={cover} toast={toast} onUnlock={openNura} onRecord={() => { startRec(true); resumeRec(); }} />; break;
     case "home": view = <Home entries={entries} open={openEntry} start={go} />; break;
     case "case": view = <Case entries={entries} open={openEntry} onAdd={homeToAdd} />; break;
     case "entry": view = <EntryDetail entry={entries.find((e) => e.id === detailId) ?? entries[0]} onBack={back} />; break;
     case "resources": view = <Resources toast={toast} />; break;
-    case "settings": view = <Settings cover={cover} toast={toast} onPracticeTap={() => go("practiceTap")} onPracticeLoading={() => go("practiceLoading")} />; break;
+    case "settings": view = <Settings cover={cover} toast={toast} onPracticeTap={() => go("practiceTap")} onPracticeHold={() => go("practiceHold")} />; break;
     case "note": view = <Note onBack={back} onSave={() => finish("Written note")} />; break;
     case "voice":
       view = <Voice rec={rec} onStart={() => startRec(false)} onPause={pauseRec} onResume={resumeRec} onBack={back}

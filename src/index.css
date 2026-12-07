@@ -36,7 +36,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   50% { transform: scaleY(1); }
 }
 
-/* The two "tap 3 times" illustrations (TapRingArt and LoadingWayArt in screens/illustrations.tsx). One 7 s loop:
+/* The "tap 3 times" illustration (TapRingArt in screens/illustrations.tsx). One 7 s loop:
    0–0.8 s finger moves in · taps at 1.1 s, 1.6 s, 2.1 s (ripple + a dot each) · 2.8 s Nura opens · finger leaves · restart. */
 .ti-anim .ti-finger { animation: ti-finger 7s ease-in-out infinite; }
 .ti-anim .ti-ripple { transform-box: fill-box; transform-origin: center; animation: ti-ripple 7s ease-out infinite; }
@@ -76,8 +76,35 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   43%, 92% { opacity: 1; }
   98%, 100% { opacity: 0; }
 }
+/* The "hold 3 seconds" illustration (HoldRingArt). One 7 s loop, the same finger entry as the taps:
+   0–0.8 s finger moves in · 1 s finger down · the arc fills and a dot fills each second (2 s, 3 s, 4 s) ·
+   4 s the rec mark shows · 4.2 s finger lifts and leaves · restart. */
+.hr-anim .hr-finger { animation: hr-finger 7s ease-in-out infinite; }
+.hr-anim .hr-arc { animation: hr-arc 7s linear infinite; }
+.hr-anim .hr-dot1 { animation: hr-dot1 7s linear infinite; }
+.hr-anim .hr-dot2 { animation: hr-dot2 7s linear infinite; }
+.hr-anim .hr-dot3 { animation: hr-dot3 7s linear infinite; }
+.hr-anim .hr-rec { animation: hr-rec 7s linear infinite; }
+@keyframes hr-finger {
+  0%, 4% { transform: translateY(150px); opacity: 0; }
+  8% { opacity: 1; }
+  12% { transform: translateY(10px); }
+  14%, 60% { transform: translateY(0); }
+  64% { transform: translateY(10px); opacity: 1; }
+  74%, 100% { transform: translateY(150px); opacity: 0; }
+}
+@keyframes hr-arc {
+  0%, 14% { stroke-dashoffset: 81.7; opacity: 0; }
+  14.1% { stroke-dashoffset: 81.7; opacity: 1; }
+  57% { stroke-dashoffset: 0; opacity: 1; }
+  62%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes hr-dot1 { 0%, 28.2% { opacity: 0; } 28.3%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes hr-dot2 { 0%, 42.5% { opacity: 0; } 42.6%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes hr-dot3 { 0%, 56.9% { opacity: 0; } 57%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes hr-rec { 0%, 57.9% { opacity: 0; } 58%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .ti-anim * { animation: none !important; }
+  .ti-anim *, .hr-anim * { animation: none !important; }
 }
 
 /* ---------- Colour schemes (hidden menu → Colour scheme) ----------
