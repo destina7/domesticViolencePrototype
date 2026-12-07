@@ -17,8 +17,9 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
    (same height as the fade) lets the last row scroll fully clear of the fade. */
 .fade-bottom {
   --fade: 40px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+  /* A soft fade: the last 40 px go down to 30% visible, not all the way to nothing */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), rgba(0, 0, 0, 0.3));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), rgba(0, 0, 0, 0.3));
   padding-bottom: var(--fade);
 }
 
@@ -483,32 +484,33 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
 }
 
 /* ---------- Floating glass nav (hidden menu → Home screen → Layout A) ----------
-   After the new iOS tab bar: the nav bar floats as a pill above the content, in a see-through "liquid glass" material
-   (the scheme's card colour at 55%, a strong blur of what scrolls behind it, a light rim, a soft shadow). The active
-   tab sits in a wide, fully rounded "lens" that fills the bar's height: a deeper, slightly recessed tint of the brand
-   colour, with the icon and label in the brand's dark tone. All labels keep one weight, so nothing shifts on a tap.
-   The content gets room underneath so nothing ends up hidden behind the pill, and the scrolling lists no longer fade
-   out, so they can be seen through it. Only the nav bar of Nura itself (not the cover app's). */
+   After the new iOS tab bar: the nav bar floats above the content, in a see-through "liquid glass" material (the
+   scheme's card colour at 55%, a strong blur of what scrolls behind it, a light rim and sheen, a soft shadow). The
+   active tab sits in a wide, fully rounded "lens": a deeper, slightly recessed tint of the brand colour, with the icon
+   and label in the brand's dark tone. All labels keep one weight, so nothing shifts on a tap.
+   Hide is an action (it leaves Nura), not a page, so it is set apart from the tabs in one of two ways
+   (hidden menu → Hide button): A (split) = one glass pill split in two, the inner corners squared, like M3's split
+   button; B (circle) = its own round glass button next to the tab pill, like the iOS bar's search button.
+   The content gets room underneath so nothing ends up hidden behind the nav, and the scrolling lists no longer fade
+   out, so they can be seen through the glass. Only the nav bar of Nura itself (not the cover app's). */
 [data-phone][data-ds="m3"][data-nav="glass"] {
-  --nav-room: 90px;   /* the pill (62 px) + its 12 px gap to the bottom + 16 px air above it */
+  --nav-room: 94px;   /* the nav (64 px) + its 12 px gap to the bottom + 18 px air above it */
+  /* The glass, used by the pill and by a separate Hide button */
+  /* The glass: mostly clear. A light tint (15%) over a blur of what is behind it, a faint sheen at the top,
+     a thin highlight along the edges where light would catch curved glass, and a soft shadow underneath. */
+  --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.10)),
+    color-mix(in srgb, var(--c-surface) 15%, transparent);
+  /* Edges: only a hairline catches the light (brighter at the top, fainter at the bottom). No wide inner glow: over a
+     plain background that stacked into a thick white frame. */
+  --glass-border: 1px solid rgba(255, 255, 255, 0.3);
+  --glass-shadow:
+    0 10px 28px rgba(20, 20, 20, 0.14), 0 1px 4px rgba(20, 20, 20, 0.08),   /* lifted off the screen */
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),                                  /* the light catching the top edge */
+    inset 0 -1px 0 rgba(255, 255, 255, 0.15);                               /* and, fainter, the bottom edge */
+  --glass-blur: blur(12px) saturate(1.4);   /* no brightening: over the plain background the glass should almost vanish */
 
-  & > nav {
-    position: absolute; left: 10px; right: 10px; bottom: 12px; width: auto; z-index: 20;
-    border-radius: 9999px; overflow: hidden;
-    background: color-mix(in srgb, var(--c-surface) 55%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
-    border: 1px solid color-mix(in srgb, #fff 70%, transparent);
-    box-shadow:
-      0 12px 32px rgba(20, 20, 20, 0.16), 0 2px 6px rgba(20, 20, 20, 0.08),   /* lifted off the screen */
-      inset 0 1px 0 rgba(255, 255, 255, 0.8),                                  /* light catching the top rim */
-      inset 0 -1px 1px rgba(0, 0, 0, 0.06);                                    /* and the shade along the bottom */
-  }
-  /* A soft sheen across the top half, like light on curved glass */
-  & > nav::before {
-    content: ""; position: absolute; inset: 0 0 50% 0; pointer-events: none; border-radius: inherit;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
-  }
-  & > nav > div:last-child { position: relative; padding: 5px; gap: 0; }
+  & > nav { position: absolute; left: 10px; right: 10px; bottom: 12px; width: auto; z-index: 20; background: transparent; }
+  & > nav > div:last-child { padding: 0; align-items: stretch; }
 
   /* Tabs: icon close above the label, all in the main text colour, one label weight */
   & > nav button { min-height: 50px; gap: 1px; padding: 4px 0 5px; border-radius: 9999px; flex: 1 1 0; transition: flex-grow 250ms ease-out, background-color 200ms ease-out; }
@@ -516,24 +518,50 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & > nav button:not([data-quick-exit]) > span[data-icon] { color: var(--c-on-surface); }
   & > nav .text-\[11px\] { font-size: 12px; font-weight: 500; color: var(--c-on-surface); }
 
-  /* The active tab: the lens. It takes a bit more of the bar than the other tabs (1.5 shares), so it is a wide capsule
-     like in the iOS bar even with five tabs, and "Resources" fits inside it with room to spare. */
+  /* The active tab: the lens. It takes a bit more of the bar than the other tabs (1.3 shares), so it is a wide capsule
+     like in the iOS bar, and "Resources" fits inside it with room to spare. */
   & > nav button:not([data-quick-exit]):has(> span[data-on]) {
-    flex-grow: 1.5;
+    flex-grow: 1.3;
     background: color-mix(in srgb, var(--c-primary-container) 80%, transparent);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.6);   /* set slightly into the glass */
   }
   & > nav button:not([data-quick-exit]) > span:is(.bg-\[\#1a1a1a\], [data-on]):first-child { background: transparent; }
   & > nav button:has(> span[data-on]) :is(span[data-icon], .text-\[11px\]) { color: var(--c-on-primary-container); }
-
   @media (prefers-reduced-motion: reduce) { & > nav button { transition: none; } }
 
-  /* Hover and keyboard focus: the same capsule, in a light tint */
+  /* Hover and keyboard focus on a tab: the same capsule, in a light tint */
   & > nav button:is(:hover, :focus-visible) > span:first-child { background: transparent; }
-  & > nav button:not(:has(> span[data-on])):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--c-on-surface) 6%, transparent); }
+  & [data-tabs] button:not(:has(> span[data-on])):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--c-on-surface) 6%, transparent); }
 
-  /* Room under the content for the pill: on the Dock where a screen has one, otherwise on the scrolling Body */
+  /* Hide: the same icon-over-label layout as the tabs */
+  & > nav [data-quick-exit] { min-height: 60px; padding: 4px 0 5px; }
+
+  /* A · Split pill: the tabs and Hide as one glass pill split by a 4 px gap. Where the halves meet the corners are
+     only a little rounded (4 px); the outer corners stay fully round. */
+  &[data-hide="split"] > nav > div:last-child { gap: 4px; }
+  &[data-hide="split"] [data-tabs], &[data-hide="split"] > nav [data-quick-exit] {
+    background: var(--glass-bg); border: var(--glass-border); box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  &[data-hide="split"] [data-tabs] { padding: 4px; border-radius: 32px 4px 4px 32px; }   /* 32 px = half the height, fully round; not 9999 px, which would shrink the 4 px corners to nothing */
+  &[data-hide="split"] > nav [data-quick-exit] { flex: 0 0 64px; border-radius: 4px 32px 32px 4px; }
+
+  /* B · Separate circle: the tabs in a glass pill, Hide in its own glass circle beside it */
+  &[data-hide="circle"] > nav > div:last-child { gap: 8px; }
+  &[data-hide="circle"] [data-tabs], &[data-hide="circle"] > nav [data-quick-exit] {
+    background: var(--glass-bg); border: var(--glass-border); box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  &[data-hide="circle"] [data-tabs] { padding: 4px; border-radius: 9999px; }
+  &[data-hide="circle"] > nav [data-quick-exit] { flex: 0 0 64px; width: 64px; border-radius: 9999px; }   /* as tall as the tab pill, so a true circle */
+
+  /* A light press on Hide, without changing its look (it leaves the app at once) */
+  & > nav [data-quick-exit]:hover { filter: brightness(0.97); }
+
+  /* Room under the content for the nav: on the Dock where a screen has one, otherwise on the scrolling Body */
   & [data-dock] { padding-bottom: var(--nav-room); }
   & main:not(:has(~ [data-dock])) { padding-bottom: var(--nav-room); }
-  & .fade-bottom { -webkit-mask-image: none; mask-image: none; }
+  /* Lists that scroll behind the nav no longer fade out, so they can be seen through the glass. Content that ends
+     above a Dock (Home: Recent, above "Add to your record") keeps its fade. */
+  & main.fade-bottom:not(:has(~ [data-dock])) { -webkit-mask-image: none; mask-image: none; }
 }

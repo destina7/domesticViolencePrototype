@@ -53,9 +53,14 @@ export type SchemeDesign = (typeof SCHEME_DESIGNS)[number];
 // border and text (about 9%).
 export const HOME_BUTTON_DESIGNS = ["filled", "icons", "one"] as const;
 export type HomeButtonDesign = (typeof HOME_BUTTON_DESIGNS)[number];
-export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; homeButtons: HomeButtonDesign };
+// The Hide button in Layout A's floating glass nav, set apart from the tabs because it is an action, not a page.
+// split (A) = one glass pill split in two, like M3's split button. circle (B) = its own round glass button next to the
+// tab pill, like the iOS tab bar's search button.
+export const HIDE_DESIGNS = ["split", "circle"] as const;
+export type HideDesign = (typeof HIDE_DESIGNS)[number];
+export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; homeButtons: HomeButtonDesign; hide: HideDesign };
 
-export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "none", homeButtons: "filled" };
+export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "none", homeButtons: "filled", hide: "split" };
 
 export type Draft = { kind: Kind; seconds: number; incident: string | null };
 

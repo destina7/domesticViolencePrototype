@@ -206,6 +206,9 @@ export function BottomNav({ tabs, active, onSelect, onHide, icons = TAB_ICON }: 
     <nav className="w-full shrink-0 bg-white">
       <div className="bg-[#c7c7c7] h-[1.5px] w-full" />
       <div className="flex px-[4px] py-[6px] w-full max-w-[560px] mx-auto">
+        {/* The tabs (places) in their own group, apart from Hide (an action), so the floating glass nav can split them.
+            4 shares for 4 tabs and 1 for Hide, so every tab is the same width as before. */}
+        <div data-tabs className="flex min-w-0" style={{ flex: `${tabs.length} ${tabs.length} 0%` }}>
         {tabs.map((t) => {
           const on = t === active;
           return (
@@ -221,6 +224,7 @@ export function BottomNav({ tabs, active, onSelect, onHide, icons = TAB_ICON }: 
             </button>
           );
         })}
+        </div>
         {onHide && (
           <button onClick={onHide} aria-label="Hide (quick exit)" data-quick-exit className="flex flex-1 flex-col gap-[3px] items-center justify-center min-h-[52px] min-w-0 bg-[#1a1a1a] rounded-[16px] active:scale-95 transition-transform">
             <span data-icon aria-hidden className="material-symbols-outlined flex items-center justify-center size-[22px] text-[22px] text-white">{HIDE_ICON}</span>

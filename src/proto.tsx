@@ -9,6 +9,7 @@ type Row<K extends keyof Options> = { key: K; title: string; choices: [Options[K
 const ROWS: Row<keyof Options>[] = [
   { key: "scheme", title: "Colour scheme", choices: [["none", "A · None"], ["recommended", "B · Recommended"], ["chayn", "C · Chayn"], ["veiligthuis", "D · Veilig Thuis"], ["earth", "E · Earth"], ["forest", "F · Forest"]] },
   { key: "homeButtons", title: "Home screen", choices: [["filled", "Layout A"], ["icons", "Layout B"], ["one", "Layout C"]] },
+  { key: "hide", title: "Hide button (Layout A)", choices: [["split", "A · Split pill"], ["circle", "B · Separate circle"]] },
   { key: "micDot", title: "Mic Toggle", choices: [["fake", "Fake dot"], ["real", "Real dot"]] },
   { key: "sim", title: "Show next failure", choices: [["off", "Off"], ["mic", "Mic denied"], ["upload", "Not saved"], ["password", "Wrong password"]] },
 ] as Row<keyof Options>[];
@@ -59,23 +60,28 @@ export function HiddenMenu({ opt, setOpt, jump, reset }: {
       </div>
       <p className="f-r text-[11px] text-[#666]">Hidden from participants. Press P or tap the top-left corner 3 times to toggle.</p>
 
-      {ROWS.map((r) => (
-        <div key={r.key} className="flex flex-col gap-[6px]">
+      {ROWS.map((r) => {
+        // The Hide button options only apply to Home screen Layout A (the floating glass nav): greyed out otherwise.
+        const off = r.key === "hide" && opt.homeButtons !== "filled";
+        return (
+        <div key={r.key} className={`flex flex-col gap-[6px] ${off ? "opacity-40" : ""}`} aria-disabled={off || undefined}>
           <Label>{r.title}</Label>
           {r.key === "sim" && <p className="f-r text-[11px] text-[#666]">A failure shows once, the next time the participant triggers it, then switches itself off.</p>}
           {r.key === "scheme" && <p className="f-r text-[11px] text-[#666]">A: no colour, the greyscale look tested so far. B: the palette from the trauma-informed colour research (oatmeal background, muted green, blue for buttons, red only for Call 112). C and D: the colours of Chayn and Veilig Thuis, as used on their websites. E (Earth): a warmer option from the colour research, with linen, ochre and clay-brown buttons. F (Forest): ochre accents on an off-white background, with forest-green buttons.</p>}
           {r.key === "homeButtons" && <p className="f-r text-[11px] text-[#666]">For applying the 60-30-10 colour rule to Home. A: the three capture buttons all filled. B: off-white buttons with an outline, only the icons on a circle in the button colour. C: Record your voice filled, the other two off-white with a coloured border and text. Use a colour scheme (B to F) to see the difference.</p>}
+          {r.key === "hide" && <p className="f-r text-[11px] text-[#666]">Only with Home screen Layout A (the floating glass nav); greyed out otherwise. Hide leaves Nura, so it is set apart from the tabs. A: one glass pill split in two, the inner corners squared. B: its own round glass button next to the tab pill.</p>}
           {r.key === "micDot" && <p className="f-r text-[11px] text-[#666]">The dot that shows while Nura records (also the hidden recording from holding Bloom's progress bar). Fake: a drawn "● rec" in the status bar, only in the desktop phone frame. Real: opens the actual microphone so the phone shows its own dot (orange on iPhone). Nothing is saved. The browser asks for the mic the first time: allow it before the participant starts. Kept on Reset.</p>}
           <div className="flex flex-wrap gap-[6px]">
             {r.choices.map(([v, l]) => (
-              <button key={String(v)} onClick={() => setOpt({ ...opt, [r.key]: v })}
-                className={`${pill} ${opt[r.key] === v ? "bg-[#1a1a1a] border-[#1a1a1a] text-white" : "border-[#c7c7c7] hover:border-[#1a1a1a]"}`}>
+              <button key={String(v)} disabled={off} onClick={() => setOpt({ ...opt, [r.key]: v })}
+                className={`${pill} ${opt[r.key] === v ? "bg-[#1a1a1a] border-[#1a1a1a] text-white" : "border-[#c7c7c7]"} ${off ? "cursor-not-allowed" : opt[r.key] === v ? "" : "hover:border-[#1a1a1a]"}`}>
                 {l}
               </button>
             ))}
           </div>
         </div>
-      ))}
+        );
+      })}
 
       <Label>Jump to</Label>
       <div className="flex flex-wrap gap-[6px]">
