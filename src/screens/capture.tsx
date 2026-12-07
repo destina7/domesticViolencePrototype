@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Kind } from "../data";
-import { Body, Button, Card, CheckMark, Foot, Heading, Label, Placeholder, Spacer, TopBar, fmtTime } from "../ui";
+import { Body, Button, Card, CloudDone, Foot, Heading, Label, Placeholder, Spacer, TopBar, fmtTime } from "../ui";
 
 type Common = { onBack: () => void };
 
@@ -22,7 +22,7 @@ export function Note({ onBack, onSave }: Common & { onSave: () => void }) {
         <p className="flex items-center gap-[4px] f-r text-[12px] text-[#666]">
           {/* Inline size: the icon font's own CSS sets 24 px and wins over a Tailwind text size class. */}
           <span data-symbol aria-hidden className="material-symbols-outlined leading-none shrink-0" style={{ fontSize: 14 }}>check</span>
-          Saved as you type. Nothing is sent unless you choose.
+          Saved as you type. Only you can read it.
         </p>
         <Button onClick={onSave}>Save note</Button>
       </Body>
@@ -136,9 +136,10 @@ export function Saved({ onAnother, onDone }: { onAnother: () => void; onDone: ()
       <TopBar title="Saved" />
       <Body center>
         <Spacer />
-        <CheckMark />
+        {/* The same cloud as Home: saved online, not only on this phone. */}
+        <CloudDone />
         <p className="f-b text-[26px]">Saved</p>
-        <p className="f-r text-[13px] text-[#666] text-center w-[240px]">Tue 13 Oct, 21:14. Stored encrypted. You can find it under Case.</p>
+        <p className="f-r text-[13px] text-[#666] text-center w-[240px]">Tue 13 Oct, 21:14. Saved online, encrypted. You can find it under Case.</p>
         <Spacer />
         <Button onClick={onAnother}>Add another</Button>
         <Button variant="outline" onClick={onDone}>Done</Button>

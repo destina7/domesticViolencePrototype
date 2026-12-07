@@ -33,10 +33,11 @@ export function CoverChoice({ cover, setCover, onContinue }: { cover: string; se
     <>
       <TopBar title="Nura" />
       <Body fade>
-        <Heading>Choose your disguise</Heading>
+        <Heading>Hide Nura behind another app</Heading>
         <Card strong>
-          <p className="f-s text-[14px]">Someone checking your phone could find this app. Let's make Nura look like an everyday app.</p>
-          <p className="f-r text-[12px] text-[#999]">Anyone who opens it will only see this cover.</p>
+          <p className="f-s text-[14px]">Someone checking your phone could open this app. Choose another app to show them instead. Nura stays hidden behind it.</p>
+          {/* Names the app picked below, so it changes as they choose. */}
+          <p className="f-r text-[12px] text-[#999]">Anyone who opens Nura will only see {cover}.</p>
         </Card>
         <Label>Choose how Nura looks on your phone</Label>
         {COVERS.map((c) => (
@@ -47,7 +48,8 @@ export function CoverChoice({ cover, setCover, onContinue }: { cover: string; se
       {/* Continue stays in reach however long the list of cover apps gets. */}
       <Dock>
         <Button onClick={onContinue}>Continue</Button>
-        <Foot>You can change this later in Settings.</Foot>
+        {/* Answers "how do I get into Nura then?" before they ask. The next screen says it can be changed in Settings. */}
+        <Foot>Next, you'll learn your secret way in.</Foot>
       </Dock>
     </>
   );
@@ -98,7 +100,8 @@ export function WayIn({ cover, onContinue, onTryTap, tapTried, onTryHold, holdTr
       </Body>
       <Dock>
         <Button onClick={onContinue}>Continue</Button>
-        <Foot>You can change this later in Settings.</Foot>
+        {/* The gestures themselves are fixed; what Settings offers is both practices again (Settings → Practice). */}
+        <Foot>You can practise both again anytime in Settings.</Foot>
       </Dock>
     </>
   );

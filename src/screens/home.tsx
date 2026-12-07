@@ -1,4 +1,4 @@
-import { Body, Button, CheckMark, Chip, Dock, Label, ListItem, TopBar } from "../ui";
+import { Body, Button, Chip, CloudDone, Dock, Label, ListItem, TopBar } from "../ui";
 import { KIND_ICON, entrySub } from "../data";
 import type { Entry } from "../data";
 
@@ -33,10 +33,12 @@ export function Home({ entries, open, start }: { entries: Entry[]; open: (id: nu
       <TopBar title="Home" />
       <Body fade>
         <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[14px] rounded-[16px] shrink-0">
-          <CheckMark size={36} />
+          {/* A cloud, not a plain check: the entries are saved online, so deleting the app does not delete them. */}
+          <CloudDone size={36} />
           <div className="flex flex-col gap-[2px]">
             <p className="f-s text-[15px]">All safe and saved</p>
-            <p className="f-r text-[12px] text-[#666]">{entries.length} entries, private to you{last ? ` · last one ${last.day === "Today" || last.day === "Yesterday" ? last.day.toLowerCase() : last.day} ${last.time}` : ""}</p>
+            <p className="f-r text-[12px] text-[#1a1a1a]">Safely saved online, not on this phone</p>
+            <p className="f-r text-[12px] text-[#666]">{entries.length} entries{last ? ` · last one ${last.day === "Today" || last.day === "Yesterday" ? last.day.toLowerCase() : last.day} ${last.time}` : ""}</p>
           </div>
         </div>
         <Label>Recent</Label>

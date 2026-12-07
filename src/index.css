@@ -411,6 +411,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & [data-ring] svg .text-\[\#1a1a1a\] { color: var(--c-primary); }
   & [data-check] { border-color: var(--c-primary); }
   & [data-check] svg { stroke: var(--c-primary); }
+  & [data-cloud] { color: var(--c-primary); }
   /* Entry icons at the start of a row (mic, camera, note) take the brand colour, like the "Saved" chip next to them */
   & [data-t="row"] [data-symbol] { color: var(--c-primary); }
   /* Waveform bars while recording */
