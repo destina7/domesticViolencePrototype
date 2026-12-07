@@ -41,8 +41,8 @@ export type Sim = "off" | "mic" | "camera" | "upload" | "password";
 export const MIC_DESIGNS = ["fake", "real"] as const;
 export type MicDesign = (typeof MIC_DESIGNS)[number];
 // Colour schemes: none = no colour, the greyscale look the prototype was first tested in. recommended = the palette from
-// the trauma-informed colour research. experimental = a slot for a new palette, Recommended until it gets its own
-// colours (index.css, Colours).
+// the trauma-informed colour research. experimental = dark, after the iPhone Calculator: dark greys, light grey, bright
+// orange actions, so the orange recording dot on iPhone stands out less (index.css, Colours).
 export const SCHEME_DESIGNS = ["none", "recommended", "experimental"] as const;
 export type SchemeDesign = (typeof SCHEME_DESIGNS)[number];
 // The glass nav bar's tint. plain (A) = clear glass, only the selected tab in the secondary colour (the green in

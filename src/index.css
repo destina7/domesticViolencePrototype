@@ -114,8 +114,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
    Forest, which were removed. Every colour inside the phone comes from these role tokens, named after Material 3's
    colour roles, so no component knows about colour.
    Hidden menu → Colour scheme: App puts data-scheme="…" on the phone. None overrides the tokens with greyscale (below);
-   A · Recommended uses them as they are; B · Experimental is a slot for a palette still to come: until it gets its own
-   block here (copy None's, rename it, change the values), it shows Recommended.
+   A · Recommended uses them as they are; B · Experimental is the dark one (below).
 
    --c-bg              app background                  --c-surface            cards, rows, fields (a step lighter)
    --c-container       filled areas: nav bar, filled rows, placeholders, tracks
@@ -182,6 +181,51 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-inverse: #2E2E2E;
   --c-on-inverse: #FFFFFF;
 }
+
+/* B · Experimental: dark, after the iPhone Calculator's palette (a tester's idea). On iPhone the orange recording dot
+   in the Dynamic Island stands out on a light app; on a dark app with orange as its own accent it blends in.
+   60 dark greys (background and cards), 30 light grey (icons, the selected tab, chips), 10 bright orange (actions).
+   Text on orange is near-black: white on this orange is too faint (about 2:1). Call 112 stays red, a deeper one, so it
+   can't be mistaken for an orange action. */
+[data-phone][data-scheme="experimental"] {
+  --c-bg: #1C1C1E;               /* dark grey (background) */
+  --c-surface: #2C2C2E;          /* a lighter grey (cards) */
+  --c-container: #3A3A3C;
+  --c-container-high: #48484A;
+  --c-on-surface: #F2F2F7;       /* near-white text */
+  --c-on-surface-var: #AEAEB2;   /* light grey secondary text */
+  --c-outline: #8E8E93;
+  --c-outline-var: #3A3A3C;
+  --c-primary: #D1D1D6;          /* light grey (the secondary colour: icons, switches, selected items) */
+  --c-on-primary: #1C1C1E;
+  --c-primary-container: #505053;
+  --c-on-primary-container: #F2F2F7;
+  --c-highlight: #545457;        /* the lighter grey of the Calculator's top keys, for the cards that should pop */
+  --c-action: #FF9F0A;           /* bright orange (actions, like the Calculator's operator keys) */
+  --c-on-action: #1C1C1E;
+  --c-action-hover: #F09000;
+  --c-action-ink: #FF9F0A;
+  --c-error: #C8352C;            /* a deep red, kept apart from the orange (panic button only) */
+  --c-on-error: #FFFFFF;
+  --c-inverse: #E5E5EA;
+  --c-on-inverse: #1C1C1E;
+}
+
+/* Experimental: the highlighted cards ("All safe and saved", the Record
+   summary, About us, the cover app message, What Nura stores) in the lighter grey, solid, so they stand out from the
+   darker cards. Their secondary text is a step lighter, so it still reads on the lighter grey (about 5:1). */
+[data-phone][data-scheme="experimental"] [data-t="card-strong"] { --c-on-surface-var: #D1D1D6; }
+[data-phone][data-ds="m3"][data-scheme="experimental"] [data-summary] { background: var(--c-highlight); }
+/* Experimental: switched-on switches in orange with a white knob (like iOS's switches), and the Saved chips as a grey
+   pill with orange text. The chip's grey is the darker one: orange on the lighter grey is too faint for small text
+   (under 4.5:1), on this one it reads at about 5:1. */
+[data-phone][data-ds="m3"][data-scheme="experimental"] [role="switch"][aria-checked="true"] { background: var(--c-action); border-color: var(--c-action); }
+[data-phone][data-ds="m3"][data-scheme="experimental"] [role="switch"][aria-checked="true"] > span { background: #FFFFFF; }
+[data-phone][data-ds="m3"][data-scheme="experimental"] [data-t="chip"] { background: var(--c-container); color: var(--c-action-ink); }
+/* Experimental, recording screens: the voice note's moving bars in orange, and the camera shutter as an orange ring
+   around a light grey centre (a dark gap between them, like the white gap in Recommended). */
+[data-phone][data-ds="m3"][data-scheme="experimental"] [data-wave] > span { background: var(--c-action); }
+[data-phone][data-ds="m3"][data-scheme="experimental"] [data-shutter] { background: #AEAEB2; box-shadow: inset 0 0 0 5px var(--c-bg); }
 
 /* ---------- Material 3, the app's design system ----------
    Material 3 (m3.material.io), outlined take: thin outlines, 12 px corners, small top app bar, pill buttons, outlined
@@ -389,6 +433,12 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
     inset 0 1px 0 rgba(255, 255, 255, 0.6),                                  /* the light catching the top edge */
     inset 0 -1px 0 rgba(255, 255, 255, 0.15);                               /* and, fainter, the bottom edge */
   --glass-blur: blur(4px) saturate(1.4);   /* tinted, not frosted: only a hint of blur, so what scrolls behind stays readable; no brightening */
+  /* B · Experimental (dark): the light rim and sheen are made for a light app; on dark they drew a bright outline, so
+     they are toned down to a faint edge. */
+  &[data-scheme="experimental"] {
+    --glass-border: 1px solid rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
   /* Nav bar tint A (hidden menu): clear glass, a light off-white instead of the secondary colour, so only the selected
      tab's lens carries it. The sheen, edges, shadow and blur stay the same. */
   &[data-nav-tint="plain"] {

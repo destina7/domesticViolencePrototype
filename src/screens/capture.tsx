@@ -71,7 +71,7 @@ export function Voice({ rec, onStart, onPause, onResume, onBack, onDone }: Commo
           <span data-fill="primary" className={`size-[8px] rounded-full bg-[#1a1a1a] ${paused ? "opacity-30" : ""}`} />{paused ? "Paused" : "Recording"}
         </span>
         <p className="f-b text-[40px] tabular-nums">{fmtTime(sec)}</p>
-        <div className="flex items-center gap-[4px] h-[52px]" aria-hidden>
+        <div data-wave className="flex items-center gap-[4px] h-[52px]" aria-hidden>
           {BARS.map((h, i) => (
             <span key={i} className="w-[4px] rounded-full bg-[#c7c7c7] origin-center"
               style={{ height: h, animation: paused ? "none" : `wave 1.1s ease-in-out ${(i % 6) * 0.13}s infinite` }} />
