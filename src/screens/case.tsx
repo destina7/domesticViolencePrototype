@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Body, Button, Card, Chevron, Chip, CloudDone, Label, ListItem, Placeholder, Spacer, TextLine, TopBar } from "../ui";
+import { Body, Button, Card, Chevron, Chip, CloudDone, Label, Placeholder, Spacer, TextLine, TopBar, useRule } from "../ui";
 import { entrySub } from "../data";
 import type { Entry } from "../data";
 import { EntryRow } from "./home";
@@ -11,12 +11,17 @@ function CaseEmpty({ onAdd }: { onAdd: () => void }) {
     <>
       <TopBar title="Your record" />
       <Body>
-        <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex flex-col gap-[4px] p-[12px] rounded-[16px] shrink-0">
-          <p className="f-b text-[16px]">0 entries</p>
-          {/* No cloud yet: nothing is saved. The text sets the expectation instead. */}
-          <p className="f-r text-[11px] text-[#666]">What you add will be safely saved online, not on this phone.</p>
+        {/* The same card as on the full Record screen. The cloud has no tick yet: nothing is saved. It gets the tick with
+            the first entry. */}
+        <div data-t="card-strong" data-summary className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[14px] rounded-[16px] shrink-0">
+          <CloudDone size={36} empty />
+          <div className="flex flex-col gap-[2px]">
+            <p className="f-s text-[15px]">0 entries</p>
+            <p className="f-r text-[12px] text-[#1a1a1a]">What you add will be safely saved online, not on this phone.</p>
+          </div>
         </div>
-        <Label>Whenever you're ready, what you save will show up here, newest first.</Label>
+        {/* An explanation, not a section heading: plain body text */}
+        <p className="f-r text-[13px] text-[#666]">Whenever you're ready, what you save will show up here, newest first.</p>
         {[1, 0.6, 0.3].map((o) => (
           // The outline of an entry row (square, title, date), so it reads as "entries go here".
           <div key={o} aria-hidden style={{ opacity: o }}
@@ -71,11 +76,69 @@ export function Case({ entries, open, onAdd }: { entries: Entry[]; open: (id: nu
   );
 }
 
+// One speed for the protection card opening, the same as the cards on Resources.
+const EASE = "duration-300 ease-out motion-reduce:transition-none";
+
+/**
+ * "How this entry is protected" as a card that opens in place, like the cards on Resources: the chevron turns and the
+ * three facts slide out inside the same card. A · Colour starts it with a green shield.
+ */
+function ProtectionCard({ entry }: { entry: Entry }) {
+  const [open, setOpen] = useState(false);
+  const colour = useRule() === "colour";
+  // [label, value, icon]. The icon (A · Colour only) says what kind of fact it is at a glance.
+  const facts: [string, string, string][] = [
+    ["Recorded", `${entry.day}, ${entry.time}:07`, "schedule"],
+    ["Time confirmed by", "a trusted timestamp", "verified"],
+    ["Stored", "Encrypted, not changed since saving", "lock"],
+  ];
+  return (
+    // data-open lets Material 3 show the open card as an elevated card (index.css). Elsewhere the dark border marks it.
+    <div data-t="row" data-open={open || undefined}
+      className={`border-[1.5px] flex flex-col rounded-[14px] w-full shrink-0 transition-[background-color,border-color,box-shadow] ${EASE} ${open ? "border-[#1a1a1a]" : "border-[#c7c7c7]"}`}>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex gap-[12px] items-center min-h-[58px] px-[14px] py-[8px] w-full text-left cursor-pointer">
+        {colour
+          ? <span data-symbol aria-hidden style={{ fontSize: 24 }} className="material-symbols-outlined flex items-center justify-center size-[24px] leading-none shrink-0 text-[#1a1a1a]">shield</span>
+          : <span className="border-[#1a1a1a] border-[1.5px] rounded-[6px] size-[20px] shrink-0" />}
+        <span className="flex flex-1 flex-col gap-[2px] min-w-0">
+          <span className="f-s text-[14px] text-[#1a1a1a]">How this entry is protected</span>
+          <span className="f-r text-[12px] text-[#666]">Time, encryption, not changed since saving</span>
+        </span>
+        <span className={`flex transition-transform ${EASE} ${open ? "-rotate-90" : "rotate-90"}`}><Chevron /></span>
+      </button>
+      <div className={`grid transition-[grid-template-rows] ${EASE} ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="min-h-0 overflow-hidden">
+          {/* The same two columns as the top row: each fact's icon in the shield's 24 px column, its text lined up with the
+              title (24 px + 12 px gap). A thin divider above each fact starts at the text, like an M3 inset divider. */}
+          <dl className={`flex flex-col gap-[12px] px-[14px] pt-[4px] pb-[16px] transition-opacity ${EASE} ${open ? "opacity-100" : "opacity-0"}`}>
+            {facts.map(([t, s, icon]) => (
+              <div key={t} className="flex flex-col gap-[12px]">
+                {/* A divider above every fact, the first too, so the facts sit apart from the card's title */}
+                <div aria-hidden className="ml-[36px] border-t border-[color:var(--c-outline-var,#e5e5e5)]" />
+                <div className="flex items-center gap-[12px]">
+                <span aria-hidden className="flex items-center justify-center size-[24px] shrink-0">
+                  {colour && <span data-symbol style={{ fontSize: 20 }} className="material-symbols-outlined flex items-center justify-center size-[20px] leading-none text-[#1a1a1a]">{icon}</span>}
+                </span>
+                <div className="flex flex-col gap-[2px] min-w-0">
+                  <dt className="f-s text-[13px] text-[#1a1a1a]">{t}</dt>
+                  <dd className="f-r text-[12px] text-[#666]">{s}</dd>
+                </div>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function EntryDetail({ entry, onBack }: { entry: Entry; onBack: () => void }) {
-  const [proof, setProof] = useState(false);
   return (
     <>
-      <TopBar title="Your record" onBack={onBack} />
+      {/* The Back pill, like the other screens below a tab: more contrast than a bare arrow */}
+      <TopBar title="Your record" onBack={onBack} pill />
       <Body>
         <div className="flex gap-[8px] items-center flex-wrap">
           <Chip>Saved</Chip>
@@ -84,7 +147,10 @@ export function EntryDetail({ entry, onBack }: { entry: Entry; onBack: () => voi
         {entry.kind === "Voice note" && (
           <>
             <div data-t="card" className="border-[#1a1a1a] border-[1.5px] flex items-center gap-[12px] p-[12px] rounded-[16px] shrink-0">
-              <span className="border-[#1a1a1a] border-[1.5px] rounded-full size-[36px] flex items-center justify-center f-s text-[12px]">▶</span>
+              {/* Play: in A · Colour an outlined action like Pause, blue outline and blue icon (index.css) */}
+              <button data-play-btn aria-label="Play" className="border-[#1a1a1a] border-[1.5px] rounded-full size-[36px] flex items-center justify-center shrink-0">
+                <span aria-hidden className="material-symbols-outlined leading-none" style={{ fontSize: 22, fontVariationSettings: "'FILL' 1" }}>play_arrow</span>
+              </button>
               <div className="bg-[#ebebeb] h-[5px] rounded-full flex-1" />
               <span className="f-r text-[11px] text-[#666]">3:12</span>
             </div>
@@ -99,16 +165,7 @@ export function EntryDetail({ entry, onBack }: { entry: Entry; onBack: () => voi
         {entry.kind === "Written note" && (
           <Card><Label>Your note</Label><TextLine w={290} /><TextLine w={260} /><TextLine w={180} /></Card>
         )}
-        {proof ? (
-          <>
-            <Label>How this entry is protected</Label>
-            <ListItem title="Recorded" sub={`${entry.day}, ${entry.time}:07`} />
-            <ListItem title="Time confirmed by" sub="a trusted timestamp" />
-            <ListItem title="Stored" sub="Encrypted, not changed since saving" />
-          </>
-        ) : (
-          <ListItem lead="square" title="How this entry is protected" sub="Time, encryption, not changed since saving" trail={<Chevron />} onClick={() => setProof(true)} />
-        )}
+        <ProtectionCard entry={entry} />
       </Body>
     </>
   );

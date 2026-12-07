@@ -11,7 +11,7 @@ const ROWS: Row<keyof Options>[] = [
   { key: "rule", title: "60-30-10 version", choices: [["colour", "A · Colour"], ["hierarchy", "B · Hierarchy"]] },
   { key: "hide", title: "Hide button (A · Colour)", choices: [["split", "A · Split pill"], ["circle", "B · Separate circle"]] },
   { key: "micDot", title: "Mic Toggle", choices: [["fake", "Fake dot"], ["real", "Real dot"]] },
-  { key: "sim", title: "Show next failure", choices: [["off", "Off"], ["mic", "Mic denied"], ["upload", "Not saved"], ["password", "Wrong password"]] },
+  { key: "sim", title: "Show next failure", choices: [["off", "Off"], ["mic", "Mic denied"], ["camera", "Camera denied"], ["upload", "Not saved"], ["password", "Sign-in failed"]] },
 ] as Row<keyof Options>[];
 
 const JUMPS: [Jump, string][] = [

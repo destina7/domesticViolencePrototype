@@ -69,7 +69,7 @@ function WayCard({ text, on, onTry, media }: { text: string; on: boolean; onTry:
       <div className="relative min-h-0 bg-[#ebebeb] flex items-center justify-center f-m text-[12px] text-[#999]">
         {media ? <div className="absolute inset-0 p-[10px] flex items-center justify-center">{media}</div> : "Add content"}
       </div>
-      <div className="flex items-center gap-[12px] px-[16px] py-[8px]">
+      <div data-way-text className="flex items-center gap-[12px] px-[16px] py-[8px]">
         <p className="flex-1 min-w-0 f-r text-[13px] leading-[18px] text-[#1a1a1a]">{text}</p>
         {/* M3 outlined button, small: 32 px tall, full pill, 1 px outline, medium-weight label. */}
         <button data-t="btn-small" onClick={onTry} className="shrink-0 h-[32px] px-[14px] rounded-full border border-[#767676] f-m text-[13px] text-[#1a1a1a] hover:bg-[#f2f2f2]">Try now</button>
@@ -117,14 +117,32 @@ function Field({ label, value, onChange, type = "text", placeholder }: { label: 
   );
 }
 
-/** Any input signs in. `failOnce` shows the wrong-password message the first time (set from the hidden menu). */
+/**
+ * Any input signs in. `failOnce` shows the sign-in error the first time (set from the hidden menu).
+ * The error never says which of the two was wrong: "that password does not match" would tell someone trying an email
+ * (a hacker, or an abuser checking a partner's email) that it has a Nura account. The real app must also give the same
+ * answer, in the same time, for an email with no account, and the account and password-reset steps must not tell either.
+ */
 export function SignIn({ onSignIn, failOnce, onFailed }: { onSignIn: () => void; failOnce: boolean; onFailed: () => void }) {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [error, setError] = useState(false);
+  const [reset, setReset] = useState(false);
   const submit = () => {
+    setReset(false);
     if (failOnce) { setError(true); onFailed(); } else onSignIn();
   };
+  // A neutral notice (off-white, outlined, an icon): not green, which means "safe / saved", and not red, which is only
+  // for Call 112.
+  const notice = (icon: string, title: string, text: string) => (
+    <div data-t="card" role="status" className="border-[#c7c7c7] border-[1.5px] flex gap-[12px] items-start p-[12px] rounded-[16px]">
+      <span aria-hidden className="material-symbols-outlined leading-none shrink-0 text-[#1a1a1a]" style={{ fontSize: 22 }}>{icon}</span>
+      <div className="flex flex-col gap-[4px] min-w-0">
+        <p className="f-s text-[14px]">{title}</p>
+        <p className="f-r text-[12px] text-[#666]">{text}</p>
+      </div>
+    </div>
+  );
   return (
     <>
       <TopBar title="Nura" />
@@ -132,21 +150,21 @@ export function SignIn({ onSignIn, failOnce, onFailed }: { onSignIn: () => void;
         <Heading>Welcome back</Heading>
         <Field label="Email" value={email} onChange={setEmail} placeholder="name@example.com" />
         <Field label="Password" type="password" value={pw} onChange={(v) => { setPw(v); setError(false); }} placeholder="••••••••" />
-        {error && (
-          <div data-t="card-strong" className="border-[#1a1a1a] border-[1.5px] flex flex-col gap-[6px] p-[12px] rounded-[16px]">
-            <p className="f-s text-[14px]">That password does not match.</p>
-            <p className="f-r text-[12px] text-[#666]">Check it and try again.</p>
-          </div>
-        )}
+        {error && !reset && notice("info", "We couldn't sign you in.", "The email or password is not right. Check both and try again.")}
+        {/* Says the same whether or not the email has an account, so it gives nothing away either */}
+        {reset && notice("mail", "Check your email", "If there's an account with this email, we've sent a link to set a new password.")}
         <Button onClick={submit}>Sign in</Button>
-        {!error && <Button variant="secondary" onClick={onSignIn}>New here? Create an account</Button>}
-        <Spacer />
-        {!error && (
-          <Card strong>
-            <p className="f-s text-[13px]">What Nura stores</p>
-            <TextLine w={290} /><TextLine w={200} />
-          </Card>
+        <Button variant="secondary" onClick={onSignIn}>New here? Create an account</Button>
+        {/* Always there, so a failed sign-in is never a dead end */}
+        {!reset && (
+          <button onClick={() => setReset(true)} style={{ color: "var(--c-action-ink, #1a1a1a)" }}
+            className="self-center min-h-[44px] px-[12px] f-m text-[14px] underline underline-offset-[3px]">Forgot password?</button>
         )}
+        <Spacer />
+        <Card strong>
+          <p className="f-s text-[13px]">What Nura stores</p>
+          <TextLine w={290} /><TextLine w={200} />
+        </Card>
       </Body>
     </>
   );

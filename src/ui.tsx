@@ -195,10 +195,11 @@ export function CheckMark({ size = 84 }: { size?: number }) {
 
 /** Saved online: Material Symbols cloud_done (a cloud with a check). Used where Nura tells people their entries are
  *  safe, so they know the record is not only on this phone. Takes the brand colour (index.css). */
-export function CloudDone({ size = 84 }: { size?: number }) {
+/** The saved cloud (cloud with a tick). `empty` draws the cloud without the tick, for when nothing is saved yet. */
+export function CloudDone({ size = 84, empty }: { size?: number; empty?: boolean }) {
   // Size set inline: the icon font's own 24 px rule beats Tailwind's text size classes.
   return <span data-cloud data-symbol aria-hidden style={{ fontSize: size, width: size, height: size }}
-    className="material-symbols-outlined flex items-center justify-center leading-none shrink-0">cloud_done</span>;
+    className="material-symbols-outlined flex items-center justify-center leading-none shrink-0">{empty ? "cloud" : "cloud_done"}</span>;
 }
 
 export const NAV_HEIGHT = 66;

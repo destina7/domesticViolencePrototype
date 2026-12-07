@@ -556,7 +556,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   & > nav [data-quick-exit]:hover { filter: brightness(0.97); }
 
   /* Room under the content for the nav: on the Dock where a screen has one, otherwise on the scrolling Body */
-  & [data-dock] { padding-bottom: var(--nav-room); }
+  & :is([data-dock], [data-camera]) { padding-bottom: var(--nav-room); }
   & main:not(:has(~ [data-dock])) { padding-bottom: var(--nav-room); }
   /* Lists that scroll behind the nav no longer fade out, so they can be seen through the glass. Content that ends
      above a Dock (Home: Recent, above "Add to your record") keeps its fade. */
@@ -572,6 +572,21 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   background: color-mix(in srgb, var(--c-highlight) 60%, var(--c-surface)); border-color: transparent;
   box-shadow: 0 1px 2px rgba(38, 52, 58, 0.30), 0 1px 3px 1px rgba(38, 52, 58, 0.15);   /* M3 elevation level 1 */
 }
-/* Action pills take the action colour: a blue outline and blue text, not filled, so they never outshout the main button.
-   Resources: Call / Open / Read (closed as the small pill, open as the big button). Settings: Try on the practice rows. */
-[data-phone][data-ds="m3"][data-rule="colour"] :is([data-place-action], [data-action-pill] > [data-t]) { border-color: var(--c-action-ink); color: var(--c-action-ink); }
+/* Action pills and outlined buttons take the action colour: a blue outline and blue text, not filled, so they never
+   outshout the main button. Resources: Call / Open / Read (closed as the small pill, open as the big button). Settings:
+   Try on the practice rows. Everywhere else: every outlined button, like Try now in setup and "New here? Create an
+   account" at sign in. */
+[data-phone][data-ds="m3"][data-rule="colour"] :is([data-place-action], [data-action-pill] > [data-t], [data-t="btn-secondary"], [data-t="btn-outline"], [data-t="btn-small"]) { border-color: var(--c-action-ink); color: var(--c-action-ink); }
+/* Setup, Your private way in: the text strip of each card off-white like the other cards; the illustration keeps its own
+   background */
+[data-phone][data-ds="m3"][data-rule="colour"] [data-way-text] { background: var(--c-surface); }
+/* Recording screens. Voice note: Pause / Resume as an outlined action, an off-white circle with a blue outline and icon
+   (and Play on a saved voice note, in entry detail, the same way).
+   Camera: the shutter keeps its white centre, as in every camera app, with a ring in the action colour.
+   Write a note: the tick in "Saved as you type" in the brand green, like every other "saved" sign. */
+[data-phone][data-ds="m3"][data-rule="colour"] :is([data-pause-btn], [data-play-btn]) { background: var(--c-surface); border-color: var(--c-action-ink); color: var(--c-action-ink); }
+[data-phone][data-ds="m3"][data-rule="colour"] [data-shutter] { border-color: var(--c-action); border-width: 3px; }
+[data-phone][data-ds="m3"][data-rule="colour"] [data-saved-tick] { color: var(--c-primary); }
+/* Failure screens (Mic denied, Camera denied, Not saved): the icon in dark green, the brand's icon colour in a more
+   serious shade than the Saved cloud. !important: the neutral colour is set inline for B · Hierarchy. */
+[data-phone][data-ds="m3"][data-rule="colour"] [data-fail-icon] { color: var(--c-on-primary-container) !important; }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Kind } from "../data";
-import { Body, Button, Card, CloudDone, Foot, Heading, Label, Placeholder, Spacer, TopBar, fmtTime } from "../ui";
+import { Body, Button, Card, CloudDone, Heading, Label, Placeholder, Spacer, TopBar, fmtTime, useRule } from "../ui";
 
 type Common = { onBack: () => void };
 
@@ -21,7 +21,7 @@ export function Note({ onBack, onSave }: Common & { onSave: () => void }) {
           className="border-[#c7c7c7] border-[1.5px] rounded-[16px] p-[14px] flex-1 min-h-[160px] f-r text-[14px] placeholder:text-[#666] outline-none focus:border-[#1a1a1a] resize-none" />
         <p className="flex items-center gap-[4px] f-r text-[12px] text-[#666]">
           {/* Inline size: the icon font's own CSS sets 24 px and wins over a Tailwind text size class. */}
-          <span data-symbol aria-hidden className="material-symbols-outlined leading-none shrink-0" style={{ fontSize: 14 }}>check</span>
+          <span data-symbol data-saved-tick aria-hidden className="material-symbols-outlined leading-none shrink-0" style={{ fontSize: 14 }}>check</span>
           Saved as you type. Only you can read it.
         </p>
         <Button onClick={onSave}>Save note</Button>
@@ -61,6 +61,7 @@ export function Voice({ rec, onStart, onPause, onResume, onBack, onDone }: Commo
   }, []);
   const paused = rec !== null && rec.since === null;
   const sec = recordedSeconds(rec);
+  const colour = useRule() === "colour";
 
   return (
     <>
@@ -86,9 +87,14 @@ export function Voice({ rec, onStart, onPause, onResume, onBack, onDone }: Commo
           <button onClick={paused ? onResume : onPause} className="flex flex-col items-center gap-[4px]">
             {/* Material Symbols pause_circle / play_circle: the circle is part of the icon, so no border of our own.
                 The size is set inline: the icon font's own 24 px rule beats Tailwind's text-[48px]. */}
-            <span data-symbol aria-hidden style={{ fontSize: 48 }} className="material-symbols-outlined flex items-center justify-center size-[48px] leading-none text-[#1a1a1a]">
-              {paused ? "play_circle" : "pause_circle"}
-            </span>
+            {colour
+              ? /* A · Colour: an outlined action like Try now: an off-white circle with a blue outline and a blue icon (index.css) */
+                <span data-pause-btn aria-hidden className="flex items-center justify-center size-[48px] rounded-full border-[1.5px]">
+                  <span className="material-symbols-outlined leading-none" style={{ fontSize: 26, fontVariationSettings: "'FILL' 1" }}>{paused ? "play_arrow" : "pause"}</span>
+                </span>
+              : <span data-symbol aria-hidden style={{ fontSize: 48 }} className="material-symbols-outlined flex items-center justify-center size-[48px] leading-none text-[#1a1a1a]">
+                  {paused ? "play_circle" : "pause_circle"}
+                </span>}
             <span className="f-m text-[11px]">{paused ? "Resume" : "Pause"}</span>
           </button>
           <button onClick={() => onDone(sec)} aria-label="Stop" className="flex flex-col items-center gap-[4px] active:scale-95 transition-transform">
@@ -115,11 +121,12 @@ export function Camera({ onBack, onShutter }: Common & { onShutter: () => void }
   return (
     <>
       <TopBar title="Photo or video" onBack={onBack} pill />
-      <div className="flex flex-1 flex-col gap-[12px] min-h-0 pt-[8px] pb-[16px] w-full">
+      {/* data-camera: with the floating glass nav (A · Colour) this gets room underneath, so the shutter is not hidden behind the nav */}
+      <div data-camera className="flex flex-1 flex-col gap-[12px] min-h-0 pt-[8px] pb-[16px] w-full">
         <Placeholder className="flex-1 w-full rounded-none border-x-0">Camera view</Placeholder>
         <div className="flex items-center justify-center gap-[28px] h-[68px]">
           {modeBtn("Photo")}
-          <button aria-label="Shutter" onClick={onShutter}
+          <button data-shutter aria-label="Shutter" onClick={onShutter}
             className="border-[#1a1a1a] border-[2.5px] rounded-full size-[68px] shadow-[inset_0_0_0_5px_#fff] bg-white active:scale-95 transition-transform" />
           {modeBtn("Video")}
         </div>
@@ -133,12 +140,12 @@ export function Camera({ onBack, onShutter }: Common & { onShutter: () => void }
 export function Saved({ onAnother, onDone }: { onAnother: () => void; onDone: () => void }) {
   return (
     <>
-      <TopBar title="Saved" />
+      {/* No top bar title: the big "Saved" below says it already. It is the screen's heading, for screen readers too. */}
       <Body center>
         <Spacer />
         {/* The same cloud as Home: saved online, not only on this phone. */}
         <CloudDone />
-        <p className="f-b text-[26px]">Saved</p>
+        <h1 className="f-b text-[26px]">Saved</h1>
         <p className="f-r text-[13px] text-[#666] text-center w-[240px]">Tue 13 Oct, 21:14. Saved online, encrypted. You can find it under Record.</p>
         <Spacer />
         <Button onClick={onAnother}>Add another</Button>
@@ -150,32 +157,46 @@ export function Saved({ onAnother, onDone }: { onAnother: () => void; onDone: ()
 
 /* ---------- Failure states (triggered from the hidden menu) ---------- */
 
-function Failure(p: Common & { topTitle: string; title: string; text: string; primary: string; secondary: string; onPrimary: () => void; onSecondary: () => void }) {
+/**
+ * Laid out like Saved: an icon and the message in the middle, the two actions at the bottom where the thumb reaches.
+ * The icon is not red (it is not an emergency). In A · Colour it is dark green: icons are green there, and the dark shade
+ * keeps it apart from the brand green of the Saved cloud. In B · Hierarchy it is a neutral grey-teal.
+ */
+function Failure(p: Common & { icon: string; topTitle: string; title: string; text: string; primary: string; secondary: string; onPrimary: () => void; onSecondary: () => void }) {
   return (
     <>
       <TopBar title={p.topTitle} onBack={p.onBack} pill />
       <Body center>
         <Spacer />
+        {/* Neutral grey-teal; A · Colour makes it dark green, the brand's icon colour in a more serious shade (index.css) */}
+        <span data-fail-icon aria-hidden style={{ fontSize: 84, width: 84, height: 84, color: "var(--c-on-surface-var, #666)" }}
+          className="material-symbols-outlined flex items-center justify-center leading-none shrink-0">{p.icon}</span>
         <div className="w-[260px] text-center"><Heading>{p.title}</Heading></div>
         <p className="f-r text-[13px] text-[#666] text-center w-[250px]">{p.text}</p>
+        <Spacer />
         <Button onClick={p.onPrimary}>{p.primary}</Button>
         <Button variant="outline" onClick={p.onSecondary}>{p.secondary}</Button>
-        <Spacer />
-        <Foot>&nbsp;</Foot>
       </Body>
     </>
   );
 }
 
 export function MicDenied(p: Common & { onAllow: () => void; onNote: () => void }) {
-  return <Failure topTitle="Voice note" onBack={p.onBack} title="Nura needs the microphone"
+  return <Failure icon="mic_off" topTitle="Voice note" onBack={p.onBack} title="Nura needs the microphone"
     text="Without it, voice notes cannot be recorded. You can still write a note or take a photo."
     primary="Allow microphone" secondary="Write a note instead" onPrimary={p.onAllow} onSecondary={p.onNote} />;
 }
 
+// The way out is a written note: the only way to add to the record that needs no access to the phone (no camera, no mic).
+export function CameraDenied(p: Common & { onAllow: () => void; onNote: () => void }) {
+  return <Failure icon="no_photography" topTitle="Photo or video" onBack={p.onBack} title="Nura needs the camera"
+    text="Without it, photos and videos cannot be taken. You can still write a note or record your voice."
+    primary="Allow camera" secondary="Write a note instead" onPrimary={p.onAllow} onSecondary={p.onNote} />;
+}
+
 export function UploadFailed(p: Common & { kind: Kind; onRetry: () => void; onLater: () => void }) {
   const thing = p.kind === "Voice note" ? "recording" : p.kind === "Photo, 2 items" ? "photo" : "note";
-  return <Failure topTitle={p.kind === "Photo, 2 items" ? "Photo or video" : p.kind} onBack={p.onBack} title="Not saved yet"
+  return <Failure icon="cloud_off" topTitle={p.kind === "Photo, 2 items" ? "Photo or video" : p.kind} onBack={p.onBack} title="Not saved yet"
     text={`There is no connection. Your ${thing} is kept on this phone until it can be saved.`}
     primary="Try again" secondary="Keep it for later" onPrimary={p.onRetry} onSecondary={p.onLater} />;
 }

@@ -7,7 +7,7 @@ import { HiddenMenu } from "./proto";
 import type { Jump } from "./proto";
 import { CoverChoice, SignIn, Welcome, WayIn } from "./screens/setup";
 import { Home } from "./screens/home";
-import { Camera, MicDenied, Note, Saved, UploadFailed, Voice } from "./screens/capture";
+import { Camera, CameraDenied, MicDenied, Note, Saved, UploadFailed, Voice } from "./screens/capture";
 import type { Recording } from "./screens/capture";
 import { Case, EntryDetail } from "./screens/case";
 import { Resources, Settings } from "./screens/support";
@@ -18,17 +18,17 @@ import { HoldPractice } from "./screens/practice-hold";
 type Screen =
   | "warn" | "cover" | "way" | "practiceTap" | "practiceHold" | "signin" | "coverApp"
   | "home" | "case" | "entry" | "resources" | "settings"
-  | "note" | "voice" | "camera" | "saved" | "micDenied" | "uploadFailed";
+  | "note" | "voice" | "camera" | "saved" | "micDenied" | "cameraDenied" | "uploadFailed";
 type Capture = "note" | "voice" | "camera";
 
 const TABS = ["Home", "Record", "Resources", "Settings"];
 const TAB_SCREEN: Record<string, Screen> = { Home: "home", Record: "case", Resources: "resources", Settings: "settings" };
 const ACTIVE_TAB: Partial<Record<Screen, string>> = {
-  home: "Home", note: "Home", voice: "Home", camera: "Home", saved: "Home", micDenied: "Home", uploadFailed: "Home",
+  home: "Home", note: "Home", voice: "Home", camera: "Home", saved: "Home", micDenied: "Home", cameraDenied: "Home", uploadFailed: "Home",
   case: "Record", entry: "Record", resources: "Resources", settings: "Settings",
 };
 const MAIN: Screen[] = ["home", "case", "entry", "resources", "settings"];
-const CAPTURE_SCREENS: Screen[] = ["note", "voice", "camera", "saved", "micDenied", "uploadFailed"];
+const CAPTURE_SCREENS: Screen[] = ["note", "voice", "camera", "saved", "micDenied", "cameraDenied", "uploadFailed"];
 const KIND_SCREEN: Record<Kind, Capture> = { "Voice note": "voice", "Written note": "note", "Photo, 2 items": "camera" };
 const STORAGE_KEY = "nura-prototype-options";
 
@@ -107,6 +107,7 @@ export default function App() {
 
   const go = (s: Screen) => {
     if (s === "voice" && opt.sim === "mic") { clearSim(); s = "micDenied"; }
+    if (s === "camera" && opt.sim === "camera") { clearSim(); s = "cameraDenied"; }
     setHistory((h) => [...h, screen]);
     setScreen(s);
   };
@@ -187,6 +188,9 @@ export default function App() {
     case "saved": view = <Saved onAnother={addAnother} onDone={() => tab("Home")} />; break;
     case "micDenied":
       view = <MicDenied onBack={back} onAllow={() => setScreen("voice")} onNote={() => setScreen("note")} />;
+      break;
+    case "cameraDenied":
+      view = <CameraDenied onBack={back} onAllow={() => setScreen("camera")} onNote={() => setScreen("note")} />;
       break;
     case "uploadFailed":
       view = <UploadFailed kind={draft.kind} onBack={back}

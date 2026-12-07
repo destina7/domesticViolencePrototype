@@ -34,7 +34,7 @@ export const COVERS = [
   { name: "Fitness", sub: "Workouts" },
 ];
 
-export type Sim = "off" | "mic" | "upload" | "password";
+export type Sim = "off" | "mic" | "camera" | "upload" | "password";
 // The recording dot. fake = the wireframe's own "● rec" in the drawn status bar (desktop phone frame only).
 // real = the actual microphone is opened while Nura records, so the phone shows its own dot (orange on iPhone).
 // Nothing is saved or sent either way.
