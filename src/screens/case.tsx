@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Body, Button, Card, Chevron, Chip, CloudDone, Label, Placeholder, Spacer, TextLine, TopBar } from "../ui";
 import { entrySub } from "../data";
-import type { Entry } from "../data";
+import type { Entry, FilterDesign } from "../data";
 import { EntryRow } from "./home";
+import { FilterBar, matches } from "./record-filter";
+import type { RecordFilter } from "./record-filter";
 
 /** Case tab before anything is added (option B · Preview, which won the user test): the summary card and faint
  *  empty rows show where entries will go, so the tab explains itself. */
@@ -37,11 +39,15 @@ function CaseEmpty({ onAdd }: { onAdd: () => void }) {
   );
 }
 
-export function Case({ entries, open, onAdd }: { entries: Entry[]; open: (id: number) => void; onAdd: () => void }) {
+export function Case({ entries, open, onAdd, design, filter, setFilter }: {
+  entries: Entry[]; open: (id: number) => void; onAdd: () => void;
+  design: FilterDesign; filter: RecordFilter; setFilter: (f: RecordFilter) => void;
+}) {
   if (entries.length === 0) return <CaseEmpty onAdd={onAdd} />;
   // Grouped by incident in order of first appearance; entries without an incident go last.
   const groups: [string | null, Entry[]][] = [];
-  entries.forEach((e) => {
+  const shown = entries.filter((e) => matches(e, filter));
+  shown.forEach((e) => {
     const g = groups.find(([n]) => n === e.incident);
     if (g) g[1].push(e); else groups.push([e.incident, [e]]);
   });
@@ -62,6 +68,7 @@ export function Case({ entries, open, onAdd }: { entries: Entry[]; open: (id: nu
             <p className="f-r text-[12px] text-[#666]">{entries.length} {entries.length === 1 ? "entry" : "entries"} · since 1 Oct</p>
           </div>
         </div>
+        <FilterBar design={design} shown={shown.length} total={entries.length} f={filter} set={setFilter} />
         {groups.map(([name, list]) => (
           <div key={name ?? "none"} className="flex flex-col gap-[10px]">
             <div className="flex items-baseline justify-between">

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BottomNav, StatusBar, Toast, useToast } from "./ui";
-import { DEFAULT_OPTIONS, MIC_DESIGNS, NAV_TINTS, SCHEME_DESIGNS, SEED } from "./data";
+import { DEFAULT_OPTIONS, MIC_DESIGNS, FILTER_DESIGNS, NAV_TINTS, SCHEME_DESIGNS, SEED } from "./data";
 import type { Draft, Entry, Kind, Options } from "./data";
 import { HiddenMenu } from "./proto";
 import type { Jump } from "./proto";
@@ -10,6 +10,8 @@ import { Home } from "./screens/home";
 import { Camera, CameraDenied, MicDenied, Note, Saved, UploadFailed, Voice } from "./screens/capture";
 import type { Recording } from "./screens/capture";
 import { Case, EntryDetail } from "./screens/case";
+import { NO_FILTER } from "./screens/record-filter";
+import type { RecordFilter } from "./screens/record-filter";
 import { Resources, Settings } from "./screens/support";
 import { CoverApp } from "./screens/cover";
 import { TapPractice } from "./screens/practice-tap";
@@ -36,14 +38,15 @@ function loadOptions(): Options {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      // Only the Mic Toggle, the colour scheme and the nav tint are remembered. Choices for options that user testing settled (Resources,
+      // Only the Mic Toggle, the colour scheme, the nav tint and the Record filter are remembered. Choices for options that user testing settled (Resources,
       // Case empty, lock screen, the loading screen, demo hints, themes, design system) are ignored.
-      const { micDot, scheme, navTint } = JSON.parse(raw);
+      const { micDot, scheme, navTint, filter } = JSON.parse(raw);
       return {
         ...DEFAULT_OPTIONS,
         micDot: (MIC_DESIGNS as readonly string[]).includes(micDot) ? micDot : DEFAULT_OPTIONS.micDot,
         scheme: (SCHEME_DESIGNS as readonly string[]).includes(scheme) ? scheme : DEFAULT_OPTIONS.scheme,
         navTint: (NAV_TINTS as readonly string[]).includes(navTint) ? navTint : DEFAULT_OPTIONS.navTint,
+        filter: (FILTER_DESIGNS as readonly string[]).includes(filter) ? filter : DEFAULT_OPTIONS.filter,
       };
     }
   } catch { /* storage unavailable: fall back to defaults */ }
@@ -56,6 +59,10 @@ export default function App() {
   const [history, setHistory] = useState<Screen[]>([]);
   const [cover, setCover] = useState("Bloom");
   const [entries, setEntries] = useState<Entry[]>(SEED);
+  // The filter on Record. Kept here so it survives opening an entry and going back; leaving Record clears it, so nobody
+  // comes back later to a list that seems to miss entries.
+  const [filter, setFilter] = useState<RecordFilter>(NO_FILTER);
+  useEffect(() => { if (screen !== "case" && screen !== "entry") setFilter(NO_FILTER); }, [screen]);
   const [detailId, setDetailId] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft>({ kind: "Voice note", seconds: 0, incident: null });
   // The voice recording, kept here rather than on the voice screen so it outlives that screen: Back, the tabs and
@@ -174,7 +181,7 @@ export default function App() {
       break;
     case "coverApp": view = <CoverApp cover={cover} toast={toast} onUnlock={openNura} onRecord={() => { startRec(true); resumeRec(); }} />; break;
     case "home": view = <Home entries={entries} open={openEntry} start={go} />; break;
-    case "case": view = <Case entries={entries} open={openEntry} onAdd={homeToAdd} />; break;
+    case "case": view = <Case key={opt.filter} design={opt.filter} filter={filter} setFilter={setFilter} entries={entries} open={openEntry} onAdd={homeToAdd} />; break;
     case "entry": view = <EntryDetail entry={entries.find((e) => e.id === detailId) ?? entries[0]} onBack={back} />; break;
     case "resources": view = <Resources toast={toast} />; break;
     case "settings": view = <Settings cover={cover} toast={toast} onPracticeTap={() => go("practiceTap")} onPracticeHold={() => go("practiceHold")} />; break;

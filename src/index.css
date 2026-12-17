@@ -532,3 +532,12 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
 [data-phone][data-ds="m3"] [data-group] [data-t="row"] + [data-t="row"]::before {
   content: ""; position: absolute; top: 0; left: 50px; right: 14px; height: 1px; background: var(--c-outline-var);
 }
+
+/* Record filter: Material 3 filter chips. Off = an outline, on = the soft brand tint (like the active tab), so blue stays
+   for actions: only "Show all" is blue. */
+[data-phone][data-ds="m3"] [data-filter-chip] { background: var(--c-surface); border: 1px solid var(--c-outline); color: var(--c-on-surface); }
+[data-phone][data-ds="m3"] [data-filter-chip][data-on] { background: var(--c-primary-container); border-color: var(--c-primary); color: var(--c-on-primary-container); }
+[data-phone][data-ds="m3"] [data-filter-panel] { background: var(--c-surface); border-color: var(--c-outline-var); }
+[data-phone][data-ds="m3"] [data-filter-date] { border-color: var(--c-outline); color: var(--c-on-surface); }
+[data-phone][data-scheme="experimental"] [data-filter-date] { color-scheme: dark; }
+[data-phone][data-ds="m3"] [data-filter-clear] { color: var(--c-action-ink); }

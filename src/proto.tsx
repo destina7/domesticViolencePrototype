@@ -9,6 +9,7 @@ type Row<K extends keyof Options> = { key: K; title: string; choices: [Options[K
 const ROWS: Row<keyof Options>[] = [
   { key: "scheme", title: "Colour scheme", choices: [["none", "None"], ["recommended", "A · Recommended"], ["experimental", "B · Experimental"]] },
   { key: "navTint", title: "Nav bar tint", choices: [["plain", "A · No tint"], ["tinted", "B · Secondary tint"]] },
+  { key: "filter", title: "Record filter", choices: [["buttons", "A · Two buttons"], ["card", "B · One button"], ["row", "C · Event row"]] },
   { key: "micDot", title: "Mic Toggle", choices: [["fake", "Fake dot"], ["real", "Real dot"]] },
   { key: "sim", title: "Show next failure", choices: [["off", "Off"], ["mic", "Mic denied"], ["camera", "Camera denied"], ["upload", "Not saved"], ["password", "Sign-in failed"]] },
 ] as Row<keyof Options>[];
@@ -66,6 +67,7 @@ export function HiddenMenu({ opt, setOpt, jump, reset }: {
           {r.key === "sim" && <p className="f-r text-[11px] text-[#666]">A failure shows once, the next time the participant triggers it, then switches itself off.</p>}
           {r.key === "scheme" && <p className="f-r text-[11px] text-[#666]">None: no colour, the greyscale look tested first. A: the palette from the trauma-informed colour research (oatmeal background, muted green, blue for buttons, red only for Call 112). B: dark, after the iPhone Calculator (dark greys, light grey, bright orange for actions), so the orange recording dot on iPhone stands out less.</p>}
           {r.key === "navTint" && <p className="f-r text-[11px] text-[#666]">A: clear glass; only the selected tab has the secondary colour. B: the whole bar tinted with the secondary colour (the green in A · Recommended).</p>}
+          {r.key === "filter" && <p className="f-r text-[11px] text-[#666]">A: Date and Event buttons above the list. B: one Filter button above the list that opens both. C: every event as a button in a row that scrolls sideways, with a calendar button for the date.</p>}
           {r.key === "micDot" && <p className="f-r text-[11px] text-[#666]">The dot that shows while Nura records (also the hidden recording from holding Bloom's progress bar). Fake: a drawn "● rec" in the status bar, only in the desktop phone frame. Real: opens the actual microphone so the phone shows its own dot (orange on iPhone). Nothing is saved. The browser asks for the mic the first time: allow it before the participant starts. Kept on Reset.</p>}
           <div className="flex flex-wrap gap-[6px]">
             {r.choices.map(([v, l]) => (

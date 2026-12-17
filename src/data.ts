@@ -7,24 +7,28 @@ export type Entry = {
   id: number;
   kind: Kind;
   day: string;
+  date: string; // the same day as YYYY-MM-DD, for the date filter
   time: string;
   extra?: string;
   incident: string | null;
 };
 
-export type Incident = { name: string; chip: string };
+export type Incident = { name: string; chip: string; date: string };
+
+// The prototype's fixed "today", so "Yesterday" and "Last 7 days" always fit the sample entries.
+export const TODAY = "2026-10-12";
 
 export const INCIDENTS: Incident[] = [
-  { name: "Kitchen · Tue 6 Oct", chip: "Kitchen · 6 Oct" },
-  { name: "Hallway · Mon 28 Sep", chip: "Hallway · 28 Sep" },
+  { name: "Kitchen · Tue 6 Oct", chip: "Kitchen · 6 Oct", date: "2026-10-06" },
+  { name: "Hallway · Mon 28 Sep", chip: "Hallway · 28 Sep", date: "2026-09-28" },
 ];
 
 // Newest first. Kept consistent so Home and Case tell the same story.
 export const SEED: Entry[] = [
-  { id: 4, kind: "Voice note", day: "Yesterday", time: "22:40", extra: "3 min", incident: INCIDENTS[0].name },
-  { id: 3, kind: "Written note", day: "Sat 10 Oct", time: "19:12", incident: INCIDENTS[0].name },
-  { id: 2, kind: "Photo, 2 items", day: "Sat 10 Oct", time: "19:05", incident: INCIDENTS[1].name },
-  { id: 1, kind: "Written note", day: "Thu 1 Oct", time: "20:03", incident: null },
+  { id: 4, kind: "Voice note", day: "Yesterday", date: "2026-10-11", time: "22:40", extra: "3 min", incident: INCIDENTS[0].name },
+  { id: 3, kind: "Written note", day: "Sat 10 Oct", date: "2026-10-10", time: "19:12", incident: INCIDENTS[0].name },
+  { id: 2, kind: "Photo, 2 items", day: "Sat 10 Oct", date: "2026-10-10", time: "19:05", incident: INCIDENTS[1].name },
+  { id: 1, kind: "Written note", day: "Thu 1 Oct", date: "2026-10-01", time: "20:03", incident: null },
 ];
 
 export const COVERS = [
@@ -49,9 +53,13 @@ export type SchemeDesign = (typeof SCHEME_DESIGNS)[number];
 // Recommended). tinted (B) = the whole bar tinted with the secondary colour at 40% (index.css, Floating glass nav).
 export const NAV_TINTS = ["plain", "tinted"] as const;
 export type NavTint = (typeof NAV_TINTS)[number];
-export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; navTint: NavTint };
+// The filter on Record. buttons (A) = Date and Event, each opens its own choices. card (B) = one Filter button under
+// the summary card that opens both. row (C) = the events as a row of chips with a calendar button for the date.
+export const FILTER_DESIGNS = ["buttons", "card", "row"] as const;
+export type FilterDesign = (typeof FILTER_DESIGNS)[number];
+export type Options = { sim: Sim; micDot: MicDesign; scheme: SchemeDesign; navTint: NavTint; filter: FilterDesign };
 
-export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "recommended", navTint: "tinted" };
+export const DEFAULT_OPTIONS: Options = { sim: "off", micDot: "fake", scheme: "recommended", navTint: "tinted", filter: "row" };
 
 export type Draft = { kind: Kind; seconds: number; incident: string | null };
 
