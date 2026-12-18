@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Body, Button, Card, Chip, DangerCard, Dock, Foot, Heading, Label, ListItem, Spacer, TextLine, TopBar } from "../ui";
-import { COVERS } from "../data";
+import { Body, Button, Card, Chip, DangerCard, Dock, Field, Foot, Heading, Label, ListItem, Spacer, TextLine, TopBar } from "../ui";
+import { BLOCKED_TEXT, COVERS } from "../data";
+import type { Perm, PermKind, Perms } from "../data";
 import { HoldRingArt, TapRingArt } from "./illustrations";
 import { HIDDEN_REC, WAY_IN } from "./cover";
 
@@ -79,7 +80,7 @@ function WayCard({ text, on, onTry, media }: { text: string; on: boolean; onTry:
 }
 
 /**
- * Card 1 is the way in (tap the cover app's progress bar 3 times), card 2 the hidden recording (hold it for 3 seconds).
+ * Setup 3/5. Card 1 is the way in (tap the cover app's progress bar 3 times), card 2 the hidden recording (hold it for 3 seconds).
  * Each card's Try now opens its practice (`onTryTap`, `onTryHold`); `tapTried` / `holdTried` mark a card once
  * round 1 is done.
  */
@@ -107,13 +108,82 @@ export function WayIn({ cover, onContinue, onTryTap, tapTried, onTryHold, holdTr
   );
 }
 
-function Field({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder: string }) {
+/** A permission's button: Allow, or Settings once the phone no longer asks (then only its settings can change it). */
+export const permLabel = (p: Perm) => (p === "blocked" ? "Settings" : "Allow");
+
+/**
+ * Setup 4/5 · Allow recording: the microphone and the camera, each with its own Allow button, so the phone's pop-up
+ * only shows when it is tapped: never both at once, never by surprise. It comes right after the tutorial, so people
+ * know why Nura asks, and before the hidden recording can ever be used: otherwise the phone would show its pop-up on top
+ * of the cover app, in front of whoever is there. Both are optional: Continue always works, and Nura asks again from
+ * Home. No promise of safety: "Let Nura record when you need it", "It only records when you start it".
+ */
+export function Permissions({ perms, onAllow, onContinue }: { perms: Perms; onAllow: (k: PermKind) => void; onContinue: () => void }) {
+  const row = (k: PermKind, symbol: string, title: string, sub: string) => {
+    const p = perms[k];
+    return (
+      <ListItem symbol={symbol} title={title} sub={p === "blocked" ? BLOCKED_TEXT : sub}
+        trail={p === "granted" ? <Chip>Allowed</Chip> : (
+          <button data-t="btn-small" aria-label={`${permLabel(p)}: ${title}`} onClick={() => onAllow(k)}
+            className="shrink-0 h-[32px] px-[14px] rounded-full border border-[#767676] f-m text-[13px] text-[#1a1a1a] hover:bg-[#f2f2f2]">{permLabel(p)}</button>
+        )} />
+    );
+  };
   return (
-    <label data-t="field" className="border-[#1a1a1a] border-[1.5px] flex flex-col gap-[2px] justify-center min-h-[54px] px-[14px] py-[8px] rounded-[14px] w-full focus-within:shadow-[0_0_0_2px_#1a1a1a]">
-      <span className="f-m text-[10px] text-[#666] tracking-[0.6px] uppercase">{label}</span>
-      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="f-r text-[14px] text-[#1a1a1a] placeholder:text-[#666] outline-none bg-transparent" />
-    </label>
+    <>
+      <TopBar title="Nura" />
+      <Body fade>
+        <Heading>Let Nura record when you need it</Heading>
+        <Card strong>
+          <p className="f-s text-[14px]">Nura uses your microphone and camera to save voice notes, photos and videos.</p>
+          <p className="f-r text-[12px] text-[#666]">It only records when you start it.</p>
+        </Card>
+        {/* data-group: one card with both as rows inside (index.css) */}
+        <div data-group className="flex flex-col gap-[12px]">
+          {row("mic", "mic", "Microphone", "For voice notes and hidden recording")}
+          {row("camera", "photo_camera", "Camera", "For photos and videos")}
+        </div>
+        {/* Honest about the dot: the phone shows it while the mic or camera is on, and Nura can't hide it. */}
+        <p className="f-r text-[12px] text-[#666]">Good to know: your phone may show a small dot at the top of the screen while the microphone or camera is on. Nura can't hide it.</p>
+      </Body>
+      <Dock>
+        <Button onClick={onContinue}>Continue</Button>
+        {/* Says what is missed without the microphone, instead of blocking Continue */}
+        <Foot>{perms.mic === "granted" ? "You can change this anytime in Settings." : "Hidden recording won't work until you allow the microphone."}</Foot>
+      </Dock>
+    </>
+  );
+}
+
+const PERM_ASK: Record<PermKind, { title: string; text: string }> = {
+  // The phone names the app by its installed name: Bloom, the standard cover app, never Nura. The reasons are neutral
+  // too (before: "Allow Nura to record audio evidence").
+  mic: { title: "\u201CBloom\u201D Would Like to Access the Microphone", text: "Used for voice notes." },
+  camera: { title: "\u201CBloom\u201D Would Like to Access the Camera", text: "Used for photos and videos." },
+};
+
+/**
+ * The phone's own permission pop-up, drawn like iPhone's (simulated: nothing is really asked). Don't Allow is final,
+ * like on iPhone: after it, only the phone's settings can allow it.
+ */
+export function PermissionPopup({ kind, onAnswer }: { kind: PermKind; onAnswer: (allowed: boolean) => void }) {
+  const { title, text } = PERM_ASK[kind];
+  const btn = "flex-1 min-h-[44px] text-[17px] text-[#0a84ff] hover:bg-black/5";
+  return (
+    // Not themed: it belongs to the phone, not to Nura, so it uses no colour roles.
+    <div data-system className="absolute inset-0 z-[60] flex items-center justify-center bg-black/30 px-[40px]">
+      <div role="alertdialog" aria-label={title} className="w-[270px] rounded-[14px] bg-[#f2f2f2]/95 backdrop-blur text-center text-black overflow-hidden"
+        style={{ fontFamily: "-apple-system, 'SF Pro Text', system-ui, sans-serif" }}>
+        <div className="px-[16px] pt-[19px] pb-[15px] flex flex-col gap-[4px]">
+          <p className="text-[17px] leading-[22px]" style={{ fontWeight: 600 }}>{title}</p>
+          <p className="text-[13px] leading-[17px]">{text}</p>
+        </div>
+        <div className="flex border-t border-black/20">
+          <button className={btn} onClick={() => onAnswer(false)}>Don't Allow</button>
+          <button className={`${btn} border-l border-black/20`} style={{ fontWeight: 600 }} onClick={() => onAnswer(true)}>Allow</button>
+        </div>
+      </div>
+    </div>
   );
 }
 

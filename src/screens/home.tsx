@@ -4,7 +4,7 @@ import type { Entry } from "../data";
 
 export type Capture = "note" | "voice" | "camera";
 
-/** The three ways to add to the record, in the order and wording from testing. */
+/** The three ways to add an entry, in the order and wording from testing. */
 const CAPTURES: { c: Capture; kind: keyof typeof KIND_ICON; label: string }[] = [
   { c: "voice", kind: "Voice note", label: "Record your voice" },
   { c: "camera", kind: "Photo, 2 items", label: "Take a photo or video" },
@@ -15,7 +15,8 @@ const CAPTURES: { c: Capture; kind: keyof typeof KIND_ICON; label: string }[] = 
 export function CaptureButtons({ start }: { start: (c: Capture) => void }) {
   return (
     <>
-      <Label>Add to your record</Label>
+      {/* "Add an entry" explains the word right above the three kinds of entry, before people open the Saved tab. */}
+      <Label>Add an entry</Label>
       {CAPTURES.map(({ c, kind, label }) => <Button key={c} size="mid" symbol={KIND_ICON[kind]} onClick={() => start(c)}>{label}</Button>)}
     </>
   );

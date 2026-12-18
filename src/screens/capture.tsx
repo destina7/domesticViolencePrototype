@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BLOCKED_TEXT } from "../data";
 import type { Kind } from "../data";
 import { Body, Button, Card, CloudDone, Heading, Label, Placeholder, Spacer, TopBar, fmtTime } from "../ui";
 
@@ -74,7 +75,9 @@ export function Voice({ rec, onStart, onPause, onResume, onBack, onDone }: Commo
         <div data-wave className="flex items-center gap-[4px] h-[52px]" aria-hidden>
           {BARS.map((h, i) => (
             <span key={i} className="w-[4px] rounded-full bg-[#c7c7c7] origin-center"
-              style={{ height: h, animation: paused ? "none" : `wave 1.1s ease-in-out ${(i % 6) * 0.13}s infinite` }} />
+              // One smooth wave per 1.4 s loop; each bar runs 1/6 of a loop behind the one before it, so the wave travels.
+              // The delays are negative, so every bar is already moving when the screen opens.
+              style={{ height: h, animation: paused ? "none" : `wave 1.4s ease-in-out ${((i % 6) / 6 - 1) * 1.4}s infinite` }} />
           ))}
         </div>
         {rec?.hidden && (
@@ -141,7 +144,7 @@ export function Saved({ onAnother, onDone }: { onAnother: () => void; onDone: ()
         {/* The same cloud as Home: saved online, not only on this phone. */}
         <CloudDone />
         <h1 className="f-b text-[26px]">Saved</h1>
-        <p className="f-r text-[13px] text-[#666] text-center w-[240px]">Tue 13 Oct, 21:14. Saved online, encrypted. You can find it under Record.</p>
+        <p className="f-r text-[13px] text-[#666] text-center w-[240px]">Tue 13 Oct, 21:14. Saved online, encrypted. You can find it under Saved.</p>
         <Spacer />
         <Button onClick={onAnother}>Add another</Button>
         <Button variant="outline" onClick={onDone}>Done</Button>
@@ -176,17 +179,18 @@ function Failure(p: Common & { icon: string; topTitle: string; title: string; te
   );
 }
 
-export function MicDenied(p: Common & { onAllow: () => void; onNote: () => void }) {
+/** `blocked`: the phone no longer asks, so the button opens the phone's settings instead. */
+export function MicDenied(p: Common & { blocked: boolean; onAllow: () => void; onNote: () => void }) {
   return <Failure icon="mic_off" topTitle="Voice note" onBack={p.onBack} title="Nura needs the microphone"
-    text="Without it, voice notes cannot be recorded. You can still write a note or take a photo."
-    primary="Allow microphone" secondary="Write a note instead" onPrimary={p.onAllow} onSecondary={p.onNote} />;
+    text={p.blocked ? `${BLOCKED_TEXT} You can still write a note.` : "Without it, voice notes cannot be recorded. You can still write a note or take a photo."}
+    primary={p.blocked ? "Open settings" : "Allow microphone"} secondary="Write a note instead" onPrimary={p.onAllow} onSecondary={p.onNote} />;
 }
 
 // The way out is a written note: the only way to add to the record that needs no access to the phone (no camera, no mic).
-export function CameraDenied(p: Common & { onAllow: () => void; onNote: () => void }) {
+export function CameraDenied(p: Common & { blocked: boolean; onAllow: () => void; onNote: () => void }) {
   return <Failure icon="no_photography" topTitle="Photo or video" onBack={p.onBack} title="Nura needs the camera"
-    text="Without it, photos and videos cannot be taken. You can still write a note or record your voice."
-    primary="Allow camera" secondary="Write a note instead" onPrimary={p.onAllow} onSecondary={p.onNote} />;
+    text={p.blocked ? `${BLOCKED_TEXT} You can still write a note.` : "Without it, photos and videos cannot be taken. You can still write a note or record your voice."}
+    primary={p.blocked ? "Open settings" : "Allow camera"} secondary="Write a note instead" onPrimary={p.onAllow} onSecondary={p.onNote} />;
 }
 
 export function UploadFailed(p: Common & { kind: Kind; onRetry: () => void; onLater: () => void }) {

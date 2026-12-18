@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Body, Chevron, Chip, DangerCard, Label, ListItem, Switch, TextLine, TopBar } from "../ui";
 import { HIDDEN_REC, WAY_IN } from "./cover";
+import { BLOCKED_TEXT } from "../data";
+import type { PermKind, Perms } from "../data";
 
 const SOON = "Not part of this test";
 
@@ -122,9 +124,18 @@ export function Resources({ toast }: { toast: (t: string) => void }) {
   );
 }
 
-/** `onPracticeTap` and `onPracticeHold` replay the guided practices for the way in and the hidden recording (the same ones as in setup). */
-export function Settings({ cover, toast, onPracticeTap, onPracticeHold }: {
+/** `off` says what will not work without it. */
+const PERM_ROWS: Record<PermKind, { title: string; icon: string; offIcon: string; on: string; off: string }> = {
+  mic: { title: "Microphone", icon: "mic", offIcon: "mic_off", on: "On, for voice notes and hidden recording", off: "Off, voice notes and hidden recording won't work" },
+  camera: { title: "Camera", icon: "photo_camera", offIcon: "no_photography", on: "On, for photos and videos", off: "Off, photos and videos won't work" },
+};
+
+/** `onPracticeTap` and `onPracticeHold` replay the guided practices for the way in and the hidden recording (the same ones as in setup).
+ *  The microphone and camera switches always show what the phone allows; `onPerm` turns one on (asks, or the phone's
+ *  settings) or off (the phone's settings: an app can't take back its own permission). */
+export function Settings({ cover, toast, onPracticeTap, onPracticeHold, perms, onPerm }: {
   cover: string; toast: (t: string) => void; onPracticeTap: () => void; onPracticeHold: () => void;
+  perms: Perms; onPerm: (k: PermKind, on: boolean) => void;
 }) {
   const [lock, setLock] = useState(true);
   const [notif, setNotif] = useState(false);
@@ -146,6 +157,14 @@ export function Settings({ cover, toast, onPracticeTap, onPracticeHold }: {
         <div data-group className="flex flex-col gap-[12px]">
           <ListItem symbol="lock" title="Lock when I leave" trail={<Switch on={lock} onChange={setLock} />} />
           <ListItem symbol={notif ? "notifications" : "notifications_off"} title="Notifications" sub={notif ? "On, no content shown" : "Off, nothing shows"} trail={<Switch on={notif} onChange={setNotif} />} />
+        </div>
+        <Label>Microphone and camera</Label>
+        <div data-group className="flex flex-col gap-[12px]">
+          {(["mic", "camera"] as const).map((k) => {
+            const r = PERM_ROWS[k], p = perms[k], on = p === "granted";
+            return <ListItem key={k} symbol={on ? r.icon : r.offIcon} title={r.title} sub={on ? r.on : p === "blocked" ? BLOCKED_TEXT : r.off}
+              trail={<Switch on={on} onChange={(v) => onPerm(k, v)} />} />;
+          })}
         </div>
         {/* The same two gestures as setup's "Your private way in", each with its practice. */}
         <Label>Practice</Label>

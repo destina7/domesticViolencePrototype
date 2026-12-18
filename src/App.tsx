@@ -1,33 +1,34 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { BottomNav, StatusBar, Toast, useToast } from "./ui";
-import { DEFAULT_OPTIONS, MIC_DESIGNS, FILTER_DESIGNS, NAV_TINTS, SCHEME_DESIGNS, SEED } from "./data";
-import type { Draft, Entry, Kind, Options } from "./data";
+import { COVER_SETTINGS, DEFAULT_OPTIONS, HABITS, FILTER_DESIGNS, NO_PERMS, SCHEME_DESIGNS, SEED } from "./data";
+import type { CoverSettings, Draft, Entry, Habit, Kind, Options, PermKind, Perms } from "./data";
 import { HiddenMenu } from "./proto";
 import type { Jump } from "./proto";
-import { CoverChoice, SignIn, Welcome, WayIn } from "./screens/setup";
+import { CoverChoice, PermissionPopup, Permissions, SignIn, Welcome, WayIn } from "./screens/setup";
 import { Home } from "./screens/home";
-import { Camera, CameraDenied, MicDenied, Note, Saved, UploadFailed, Voice } from "./screens/capture";
+import { Camera, CameraDenied, MicDenied, Note, Saved, UploadFailed, Voice, recordedSeconds } from "./screens/capture";
 import type { Recording } from "./screens/capture";
 import { Case, EntryDetail } from "./screens/case";
 import { NO_FILTER } from "./screens/record-filter";
 import type { RecordFilter } from "./screens/record-filter";
 import { Resources, Settings } from "./screens/support";
-import { CoverApp } from "./screens/cover";
+import { CoverApp, CoverContext, CoverSettingsScreen } from "./screens/cover";
 import { TapPractice } from "./screens/practice-tap";
 import { HoldPractice } from "./screens/practice-hold";
 
 type Screen =
-  | "warn" | "cover" | "way" | "practiceTap" | "practiceHold" | "signin" | "coverApp"
+  | "warn" | "cover" | "way" | "perms" | "practiceTap" | "practiceHold" | "signin" | "coverApp" | "coverSettings"
   | "home" | "case" | "entry" | "resources" | "settings"
   | "note" | "voice" | "camera" | "saved" | "micDenied" | "cameraDenied" | "uploadFailed";
 type Capture = "note" | "voice" | "camera";
 
-const TABS = ["Home", "Record", "Resources", "Settings"];
-const TAB_SCREEN: Record<string, Screen> = { Home: "home", Record: "case", Resources: "resources", Settings: "settings" };
+// "Saved", not "Record": Record is also something you do, and sat on the same screen as "Record your voice".
+const TABS = ["Home", "Saved", "Resources", "Settings"];
+const TAB_SCREEN: Record<string, Screen> = { Home: "home", Saved: "case", Resources: "resources", Settings: "settings" };
 const ACTIVE_TAB: Partial<Record<Screen, string>> = {
   home: "Home", note: "Home", voice: "Home", camera: "Home", saved: "Home", micDenied: "Home", cameraDenied: "Home", uploadFailed: "Home",
-  case: "Record", entry: "Record", resources: "Resources", settings: "Settings",
+  case: "Saved", entry: "Saved", resources: "Resources", settings: "Settings",
 };
 const MAIN: Screen[] = ["home", "case", "entry", "resources", "settings"];
 const CAPTURE_SCREENS: Screen[] = ["note", "voice", "camera", "saved", "micDenied", "cameraDenied", "uploadFailed"];
@@ -38,14 +39,12 @@ function loadOptions(): Options {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      // Only the Mic Toggle, the colour scheme, the nav tint and the Record filter are remembered. Choices for options that user testing settled (Resources,
+      // Only the colour scheme and the Saved filter are remembered. Choices for options that user testing settled (Resources,
       // Case empty, lock screen, the loading screen, demo hints, themes, design system) are ignored.
-      const { micDot, scheme, navTint, filter } = JSON.parse(raw);
+      const { scheme, filter } = JSON.parse(raw);
       return {
         ...DEFAULT_OPTIONS,
-        micDot: (MIC_DESIGNS as readonly string[]).includes(micDot) ? micDot : DEFAULT_OPTIONS.micDot,
         scheme: (SCHEME_DESIGNS as readonly string[]).includes(scheme) ? scheme : DEFAULT_OPTIONS.scheme,
-        navTint: (NAV_TINTS as readonly string[]).includes(navTint) ? navTint : DEFAULT_OPTIONS.navTint,
         filter: (FILTER_DESIGNS as readonly string[]).includes(filter) ? filter : DEFAULT_OPTIONS.filter,
       };
     }
@@ -59,7 +58,7 @@ export default function App() {
   const [history, setHistory] = useState<Screen[]>([]);
   const [cover, setCover] = useState("Bloom");
   const [entries, setEntries] = useState<Entry[]>(SEED);
-  // The filter on Record. Kept here so it survives opening an entry and going back; leaving Record clears it, so nobody
+  // The filter on Saved. Kept here so it survives opening an entry and going back; leaving Saved clears it, so nobody
   // comes back later to a list that seems to miss entries.
   const [filter, setFilter] = useState<RecordFilter>(NO_FILTER);
   useEffect(() => { if (screen !== "case" && screen !== "entry") setFilter(NO_FILTER); }, [screen]);
@@ -74,34 +73,39 @@ export default function App() {
   const startRec = (hidden: boolean) => setRec((r) => r ?? { banked: 0, since: Date.now(), hidden });
   const pauseRec = () => setRec((r) => (r && r.since !== null ? { ...r, banked: r.banked + Date.now() - r.since, since: null } : r));
   const resumeRec = () => setRec((r) => (r && r.since === null ? { ...r, since: Date.now() } : r));
-  // Mic Toggle → Real dot: while recording, open the actual microphone so the phone shows its own dot (orange on
-  // iPhone). The stream is never stored or sent, and it is closed the moment recording stops. If the mic is refused
-  // or not available (an http page, no microphone), the fake dot shows instead.
-  const stream = useRef<MediaStream | null>(null);
-  const [realMic, setRealMic] = useState(false);
-  useEffect(() => {
-    if (!recording || opt.micDot !== "real") return;
-    const devices = navigator.mediaDevices;
-    if (!devices?.getUserMedia) return;
-    let closed = false;
-    devices.getUserMedia({ audio: true })
-      .then((s) => {
-        if (closed) { s.getTracks().forEach((t) => t.stop()); return; }
-        stream.current = s;
-        setRealMic(true);
-      })
-      .catch(() => { /* refused or not available: the fake dot stays */ });
-    return () => {
-      closed = true;
-      stream.current?.getTracks().forEach((t) => t.stop());
-      stream.current = null;
-      setRealMic(false);
-    };
-  }, [recording, opt.micDot]);
   // Set once they have done a practice (at least round 1), so its setup card stays marked.
   const [holdTried, setHoldTried] = useState(false);
   const [tapTried, setTapTried] = useState(false);
   const [toastText, toast] = useToast();
+  // The cover app's habits and settings, kept here so they are still there the next time it opens.
+  const [habits, setHabits] = useState<Habit[]>(HABITS);
+  const [coverSettings, setCoverSettings] = useState<CoverSettings>(COVER_SETTINGS);
+
+  // What the phone allows (simulated), and the phone's pop-up while it is asking. `then` gets whether it was allowed.
+  const [perms, setPerms] = useState<Perms>(NO_PERMS);
+  const [asking, setAsking] = useState<{ kind: PermKind; then: (ok: boolean) => void } | null>(null);
+  /** Asks only when the phone still can: allowed goes on at once, blocked fails at once. */
+  const askPerm = (kind: PermKind, then: (ok: boolean) => void = () => {}) => {
+    if (perms[kind] === "granted") return then(true);
+    if (perms[kind] === "blocked") return then(false);
+    setAsking({ kind, then });
+  };
+  const answer = (ok: boolean) => {
+    if (!asking) return;
+    setPerms((p) => ({ ...p, [asking.kind]: ok ? "granted" : "blocked" }));
+    setAsking(null);
+    asking.then(ok);
+  };
+  // The phone's settings, simulated: a prototype can't open them, so it acts as if the person changed it there.
+  const phoneSettings = (kind: PermKind, on: boolean) => {
+    setPerms((p) => ({ ...p, [kind]: on ? "granted" : "blocked" }));
+    toast(on ? "Prototype: as if allowed in the phone's settings" : "Prototype: as if turned off in the phone's settings");
+  };
+  /** Allow on a permission (setup, Settings, the error screens): asks, or the phone's settings once it no longer asks. */
+  const allowPerm = (kind: PermKind, then: (ok: boolean) => void = () => {}) => {
+    if (perms[kind] === "blocked") { phoneSettings(kind, true); then(true); return; }
+    askPerm(kind, then);
+  };
 
   const setOpt = (o: Options) => {
     setOptState(o);
@@ -112,10 +116,17 @@ export default function App() {
   /* ---------- navigation ---------- */
 
   const go = (s: Screen) => {
-    if (s === "voice" && opt.sim === "mic") { clearSim(); s = "micDenied"; }
-    if (s === "camera" && opt.sim === "camera") { clearSim(); s = "cameraDenied"; }
     setHistory((h) => [...h, screen]);
     setScreen(s);
+  };
+  // "Record your voice" and "Take a photo or video" on Home: a simulated failure first, then Nura asks for the phone's
+  // permission here too, for who skipped it in setup. Once allowed, no pop-up shows.
+  const startCapture = (c: Capture) => {
+    if (c === "note") return go("note");
+    const kind: PermKind = c === "voice" ? "mic" : "camera";
+    const denied: Screen = c === "voice" ? "micDenied" : "cameraDenied";
+    if (opt.sim === (c === "voice" ? "mic" : "camera")) { clearSim(); return go(denied); }
+    askPerm(kind, (ok) => go(ok ? c : denied));
   };
   const back = () => {
     setHistory((h) => { const p = h[h.length - 1] ?? "home"; setScreen(p); return h.slice(0, -1); });
@@ -138,7 +149,7 @@ export default function App() {
   };
   const finish = (kind: Kind, seconds = 0) => commit({ kind, seconds, incident: null });
   // "Add another" on Saved reopens the same kind of capture. History is cleared so Back from there goes to Home, not Saved.
-  const addAnother = () => { go(KIND_SCREEN[draft.kind]); setHistory([]); };
+  const addAnother = () => { setHistory([]); setScreen(KIND_SCREEN[draft.kind]); };
 
   // Quick exit lives in the nav bar, so the nav bar shows on every screen inside the app.
   const inApp = MAIN.includes(screen) || CAPTURE_SCREENS.includes(screen);
@@ -151,12 +162,12 @@ export default function App() {
     if (entries.length === 0) setEntries(SEED);
     setScreen(j);
   };
-  // Back to a clean slate for the next participant, including the saved test options. The Mic Toggle is kept: it is
-  // about the test device (the mic was allowed on it), not about the participant.
+  // Back to a clean slate for the next participant, including the saved test options.
   const reset = () => {
-    setOpt({ ...DEFAULT_OPTIONS, micDot: opt.micDot });
+    setOpt(DEFAULT_OPTIONS);
     setEntries(SEED); setCover("Bloom"); setDetailId(null);
     setDraft({ kind: "Voice note", seconds: 0, incident: null }); setRec(null); setHoldTried(false); setTapTried(false);
+    setHabits(HABITS); setCoverSettings(COVER_SETTINGS); setPerms(NO_PERMS); setAsking(null);
     setHistory([]); setScreen("warn");
   };
 
@@ -166,10 +177,11 @@ export default function App() {
   switch (screen) {
     case "warn": view = <Welcome onContinue={() => go("cover")} toast={toast} />; break;
     case "cover": view = <CoverChoice cover={cover} setCover={setCover} onContinue={() => go("way")} />; break;
-    case "way": view = <WayIn cover={cover} onContinue={() => go("signin")}
+    case "way": view = <WayIn cover={cover} onContinue={() => go("perms")}
       tapTried={tapTried} onTryTap={() => go("practiceTap")} holdTried={holdTried} onTryHold={() => go("practiceHold")} />; break;
     // Guided practice (two rounds), from setup or Settings. Back, or finishing, returns to where it was opened;
     // the setup card is marked once round 1 is done.
+    case "perms": view = <Permissions perms={perms} onAllow={(k) => allowPerm(k)} onContinue={() => go("signin")} />; break;
     case "practiceTap":
       view = <TapPractice cover={cover} toast={toast} onExit={(learned) => { if (learned) setTapTried(true); back(); }} />;
       break;
@@ -179,12 +191,20 @@ export default function App() {
     case "signin":
       view = <SignIn failOnce={opt.sim === "password"} onFailed={clearSim} onSignIn={() => { setHistory([]); setScreen("home"); }} />;
       break;
-    case "coverApp": view = <CoverApp cover={cover} toast={toast} onUnlock={openNura} onRecord={() => { startRec(true); resumeRec(); }} />; break;
-    case "home": view = <Home entries={entries} open={openEntry} start={go} />; break;
+    case "coverApp":
+      view = <CoverApp toast={toast} onUnlock={openNura} onRecord={() => { startRec(true); resumeRec(); }} canRecord={perms.mic === "granted"}
+        focus={rec && { seconds: () => recordedSeconds(rec), running: rec.since !== null }} onSettings={() => setScreen("coverSettings")} />;
+      break;
+    // The cover app's own Settings. Back and its Home tab go to the cover app, never into Nura.
+    case "coverSettings": view = <CoverSettingsScreen cover={cover} toast={toast} onHome={() => setScreen("coverApp")} />; break;
+    case "home": view = <Home entries={entries} open={openEntry} start={startCapture} />; break;
     case "case": view = <Case key={opt.filter} design={opt.filter} filter={filter} setFilter={setFilter} entries={entries} open={openEntry} onAdd={homeToAdd} />; break;
     case "entry": view = <EntryDetail entry={entries.find((e) => e.id === detailId) ?? entries[0]} onBack={back} />; break;
     case "resources": view = <Resources toast={toast} />; break;
-    case "settings": view = <Settings cover={cover} toast={toast} onPracticeTap={() => go("practiceTap")} onPracticeHold={() => go("practiceHold")} />; break;
+    case "settings":
+      view = <Settings cover={cover} toast={toast} onPracticeTap={() => go("practiceTap")} onPracticeHold={() => go("practiceHold")}
+        perms={perms} onPerm={(k, on) => (on ? allowPerm(k) : phoneSettings(k, false))} />;
+      break;
     case "note": view = <Note onBack={back} onSave={() => finish("Written note")} />; break;
     case "voice":
       view = <Voice rec={rec} onStart={() => startRec(false)} onPause={pauseRec} onResume={resumeRec} onBack={back}
@@ -193,10 +213,10 @@ export default function App() {
     case "camera": view = <Camera onBack={back} onShutter={() => finish("Photo, 2 items")} />; break;
     case "saved": view = <Saved onAnother={addAnother} onDone={() => tab("Home")} />; break;
     case "micDenied":
-      view = <MicDenied onBack={back} onAllow={() => setScreen("voice")} onNote={() => setScreen("note")} />;
+      view = <MicDenied blocked={perms.mic === "blocked"} onBack={back} onAllow={() => allowPerm("mic", (ok) => ok && setScreen("voice"))} onNote={() => setScreen("note")} />;
       break;
     case "cameraDenied":
-      view = <CameraDenied onBack={back} onAllow={() => setScreen("camera")} onNote={() => setScreen("note")} />;
+      view = <CameraDenied blocked={perms.camera === "blocked"} onBack={back} onAllow={() => allowPerm("camera", (ok) => ok && setScreen("camera"))} onNote={() => setScreen("note")} />;
       break;
     case "uploadFailed":
       view = <UploadFailed kind={draft.kind} onBack={back}
@@ -206,14 +226,17 @@ export default function App() {
 
   return (
     <div className="w-full min-h-[100dvh] flex items-center justify-center bg-[#f2f2f2] sm:py-[24px]">
-      <HiddenMenu opt={opt} setOpt={setOpt} jump={jump} reset={reset} />
+      <HiddenMenu opt={opt} setOpt={setOpt} jump={jump} reset={reset} perms={perms} setPerms={setPerms} />
       {/* Material 3 (outlined) styles everything inside the phone frame, in the colours of the picked scheme: see index.css. */}
       {/* data-nav="glass": the nav bar floats as a see-through glass pill (index.css, Floating glass nav). */}
-      <div data-phone data-ds="m3" data-scheme={opt.scheme} data-nav={inApp ? "glass" : undefined} data-nav-tint={opt.navTint} className="w-full h-[100dvh] sm:w-[360px] sm:h-[800px] sm:max-h-[calc(100dvh-48px)] sm:border-2 sm:border-[#1a1a1a] sm:rounded-[28px] flex flex-col bg-white relative overflow-hidden">
+      <div data-phone data-ds="m3" data-scheme={opt.scheme} data-nav={inApp ? "glass" : undefined} className="w-full h-[100dvh] sm:w-[360px] sm:h-[800px] sm:max-h-[calc(100dvh-48px)] sm:border-2 sm:border-[#1a1a1a] sm:rounded-[28px] flex flex-col bg-white relative overflow-hidden">
         {/* The drawn dot: Fake dot mode, or Real dot mode while the real mic is not open (yet). */}
-        <StatusBar mic={recording && (opt.micDot === "fake" || !realMic)} />
-        {view}
+        <StatusBar mic={recording} />
+        <CoverContext.Provider value={{ habits, setHabits, settings: coverSettings, setSettings: setCoverSettings }}>
+          {view}
+        </CoverContext.Provider>
         {inApp && <BottomNav tabs={TABS} active={ACTIVE_TAB[screen] ?? "Home"} onSelect={tab} onHide={quickExit} />}
+        {asking && <PermissionPopup kind={asking.kind} onAnswer={answer} />}
         <Toast text={toastText} />
       </div>
     </div>

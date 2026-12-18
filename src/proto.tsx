@@ -1,21 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Label } from "./ui";
-import type { Options } from "./data";
+import { SCHEME_DESIGNS } from "./data";
+import type { Options, Perm, Perms } from "./data";
 
-export type Jump = "warn" | "signin" | "coverApp" | "home" | "case" | "caseEmpty" | "resources" | "settings";
+export type Jump = "warn" | "perms" | "signin" | "coverApp" | "home" | "case" | "caseEmpty" | "resources" | "settings";
 
 type Row<K extends keyof Options> = { key: K; title: string; choices: [Options[K], string][] };
 
 const ROWS: Row<keyof Options>[] = [
-  { key: "scheme", title: "Colour scheme", choices: [["none", "None"], ["recommended", "A · Recommended"], ["experimental", "B · Experimental"]] },
-  { key: "navTint", title: "Nav bar tint", choices: [["plain", "A · No tint"], ["tinted", "B · Secondary tint"]] },
-  { key: "filter", title: "Record filter", choices: [["buttons", "A · Two buttons"], ["card", "B · One button"], ["row", "C · Event row"]] },
-  { key: "micDot", title: "Mic Toggle", choices: [["fake", "Fake dot"], ["real", "Real dot"]] },
+  { key: "scheme", title: "Colour scheme", choices: [["none", "None"], ["recommended", "A · Recommended"], ["experimental", "B · Experimental"],
+    ["chayn", "C · Chayn"], ["bloom", "D · Bloom"], ["veiligthuis", "E · Veilig Thuis"], ["refuge", "F · Refuge"]] },
+  { key: "filter", title: "Saved filter", choices: [["buttons", "A · Two buttons"], ["card", "B · One button"], ["row", "C · Place row"]] },
   { key: "sim", title: "Show next failure", choices: [["off", "Off"], ["mic", "Mic denied"], ["camera", "Camera denied"], ["upload", "Not saved"], ["password", "Sign-in failed"]] },
 ] as Row<keyof Options>[];
 
 const JUMPS: [Jump, string][] = [
-  ["warn", "Setup"], ["signin", "Sign in"], ["coverApp", "Cover app (quick exit)"], ["home", "Home"], ["case", "Record"], ["caseEmpty", "Record, empty"],
+  ["warn", "Setup"], ["perms", "Allow recording"], ["signin", "Sign in"], ["coverApp", "Cover app (quick exit)"], ["home", "Home"], ["case", "Saved"], ["caseEmpty", "Saved, empty"],
   ["resources", "Resources"], ["settings", "Settings"],
 ];
 
@@ -25,16 +25,28 @@ const pill = "border-[1.5px] rounded-full px-[10px] py-[3px] f-m text-[12px]";
  * Facilitator-only menu. Closed by default and invisible to participants.
  * Open it with the P key, or by tapping the top-left corner of the page three times quickly.
  */
-export function HiddenMenu({ opt, setOpt, jump, reset }: {
-  opt: Options; setOpt: (o: Options) => void; jump: (j: Jump) => void; reset: () => void;
+const PERMS: [Perm, string][] = [["ask", "Not asked yet"], ["granted", "Allowed"], ["blocked", "Refused"]];
+
+export function HiddenMenu({ opt, setOpt, jump, reset, perms, setPerms }: {
+  opt: Options; setOpt: (o: Options) => void; jump: (j: Jump) => void; reset: () => void; perms: Perms; setPerms: (p: Perms) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // Read by the key handler, which is set up once: ← and → step through the colour schemes while the menu is open.
+  const live = useRef({ open, opt, setOpt });
+  live.current = { open, opt, setOpt };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.key === "p" || e.key === "P") setOpen((o) => !o);
       if (e.key === "Escape") setOpen(false);
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && live.current.open) {
+        const { opt: o, setOpt: set } = live.current;
+        const n = SCHEME_DESIGNS.length;
+        const i = (SCHEME_DESIGNS.indexOf(o.scheme) + (e.key === "ArrowRight" ? 1 : n - 1)) % n;
+        set({ ...o, scheme: SCHEME_DESIGNS[i] });
+        e.preventDefault();
+      }
     };
     let taps: number[] = [];
     const onTap = (e: PointerEvent) => {
@@ -65,10 +77,8 @@ export function HiddenMenu({ opt, setOpt, jump, reset }: {
         <div key={r.key} className="flex flex-col gap-[6px]">
           <Label>{r.title}</Label>
           {r.key === "sim" && <p className="f-r text-[11px] text-[#666]">A failure shows once, the next time the participant triggers it, then switches itself off.</p>}
-          {r.key === "scheme" && <p className="f-r text-[11px] text-[#666]">None: no colour, the greyscale look tested first. A: the palette from the trauma-informed colour research (oatmeal background, muted green, blue for buttons, red only for Call 112). B: dark, after the iPhone Calculator (dark greys, light grey, bright orange for actions), so the orange recording dot on iPhone stands out less.</p>}
-          {r.key === "navTint" && <p className="f-r text-[11px] text-[#666]">A: clear glass; only the selected tab has the secondary colour. B: the whole bar tinted with the secondary colour (the green in A · Recommended).</p>}
-          {r.key === "filter" && <p className="f-r text-[11px] text-[#666]">A: Date and Event buttons above the list. B: one Filter button above the list that opens both. C: every event as a button in a row that scrolls sideways, with a calendar button for the date.</p>}
-          {r.key === "micDot" && <p className="f-r text-[11px] text-[#666]">The dot that shows while Nura records (also the hidden recording from holding Bloom's progress bar). Fake: a drawn "● rec" in the status bar, only in the desktop phone frame. Real: opens the actual microphone so the phone shows its own dot (orange on iPhone). Nothing is saved. The browser asks for the mic the first time: allow it before the participant starts. Kept on Reset.</p>}
+          {r.key === "scheme" && <p className="f-r text-[11px] text-[#666]">None: no colour, the greyscale look tested first. A: the palette from the trauma-informed colour research (oatmeal background, muted green, blue for buttons, red only for Call 112). B: dark, after the iPhone Calculator (dark greys, light grey, bright orange for actions), so the orange recording dot on iPhone stands out less. C to F: the colours of Chayn, Bloom by Chayn, Veilig Thuis and Refuge, as used on their websites. ← and → step through the schemes while this menu is open.</p>}
+          {r.key === "filter" && <p className="f-r text-[11px] text-[#666]">A: Date and Place buttons above the list. B: one Filter button above the list that opens both. C: every group (place and date) as a button in a row that scrolls sideways, with a calendar button for the date.</p>}
           <div className="flex flex-wrap gap-[6px]">
             {r.choices.map(([v, l]) => (
               <button key={String(v)} onClick={() => setOpt({ ...opt, [r.key]: v })}
@@ -80,6 +90,18 @@ export function HiddenMenu({ opt, setOpt, jump, reset }: {
         </div>
         );
       })}
+
+      <Label>Microphone and camera</Label>
+      <p className="f-r text-[11px] text-[#666]">What the phone allows Nura (simulated, for both). Not asked yet: Nura shows the phone's pop-up when it needs one. Refused: only the phone's settings can change it. Reset sets it back to Not asked yet.</p>
+      <div className="flex flex-wrap gap-[6px]">
+        {PERMS.map(([v, l]) => {
+          const on = perms.mic === v && perms.camera === v;
+          return (
+            <button key={v} onClick={() => setPerms({ mic: v, camera: v })}
+              className={`${pill} ${on ? "bg-[#1a1a1a] border-[#1a1a1a] text-white" : "border-[#c7c7c7] hover:border-[#1a1a1a]"}`}>{l}</button>
+          );
+        })}
+      </div>
 
       <Label>Jump to</Label>
       <div className="flex flex-wrap gap-[6px]">

@@ -1,40 +1,48 @@
 /*
  * Animated how-tos for the two gestures in the cover app, shown on setup's "Your private way in" cards.
- * Both draw a small phone with Bloom on it, matching the real screen (screens/cover.tsx): title, outlined card with the
- * progress ring, filled habit rows, nav bar. Each loops every 7 seconds; the timings live in index.css (the ti-… and
- * hr-… keyframes). With reduced motion on, each shows one still frame: the finger on the ring.
+ * Both draw a small phone with Bloom on it, matching the real screen (screens/cover.tsx): the title on the coloured
+ * block, a card per habit, the card with the progress ring at the bottom, the tabs. Each loops every 7 seconds; the
+ * timings live in index.css (the ti-… and hr-… keyframes). With reduced motion on, each shows one still frame: the
+ * finger on the ring.
  */
 
-/** Progress ring in the drawing: centre (56, 67), radius 9, so its length is 2πr ≈ 56.5. Drawn 4 of 6 done. */
+/** Progress ring in the drawing: centre (56, 159), radius 9, so its length is 2πr ≈ 56.5. Drawn 4 of 6 done. */
 const RING = 56.5;
 const RING_X = 56;
-const RING_Y = 67;
+const RING_Y = 159;
+
+/** Colours from the scheme's roles, which an SVG attribute can't read: set as style instead. */
+const fill = (role: string) => ({ fill: `var(--c-${role})` });
 
 /** The phone and Bloom on it, shared by both drawings. */
 function BloomPhone({ cover }: { cover: string }) {
-  const rows = [92, 110, 128, 146];
+  const rows = [50, 67, 84, 101, 118];
   return (
     <>
       {/* Phone */}
       <rect x="30" y="10" width="100" height="200" rx="16" fill="#fff" stroke="#1a1a1a" strokeWidth="2" />
+      {/* The coloured block behind the greeting */}
+      <path d="M31 59V26a15 15 0 0 1 15-15h68a15 15 0 0 1 15 15v33z" style={fill("primary-container")} />
       <rect x="70" y="16" width="20" height="4" rx="2" fill="#1a1a1a" />
 
-      {/* Bloom: title, the ring card, habit rows, nav bar */}
+      {/* Bloom: title, a card per habit (round checks), the ring card, tabs */}
       <text x="42" y="40" className="f-b" fontSize="11" fill="#1a1a1a">{cover}</text>
-      <rect x="40" y="50" width="80" height="34" rx="6" fill="none" stroke="#c7c7c7" strokeWidth="1.2" />
-      <circle cx={RING_X} cy={RING_Y} r="9" fill="none" stroke="#ebebeb" strokeWidth="3" />
-      <circle cx={RING_X} cy={RING_Y} r="9" fill="none" stroke="#1a1a1a" strokeWidth="3" strokeLinecap="round"
-        strokeDasharray={RING} strokeDashoffset={RING / 3} transform={`rotate(-90 ${RING_X} ${RING_Y})`} />
-      <text x={RING_X} y="69" textAnchor="middle" className="f-b" fontSize="5.5" fill="#1a1a1a">4/6</text>
-      <rect x="72" y="61" width="38" height="4" rx="2" fill="#c7c7c7" />
-      <rect x="72" y="69" width="26" height="3" rx="1.5" fill="#ebebeb" />
       {rows.map((y, i) => (
         <g key={y}>
-          <rect x="40" y={y} width="80" height="14" rx="4" fill="#ebebeb" />
-          <rect x="45" y={y + 4} width="6" height="6" rx="1" fill={i < 3 ? "#1a1a1a" : "#fff"} stroke="#1a1a1a" strokeWidth="1" />
-          <rect x="55" y={y + 5.5} width={[34, 40, 26, 30][i]} height="3" rx="1.5" fill="#999" />
+          <rect x="40" y={y + 1} width="80" height="15" rx="5" fill="#fff" stroke="#c7c7c7" strokeWidth="1" />
+          <circle cx="48" cy={y + 8.5} r="3" style={fill("primary")} />
+          <rect x="55" y={y + 7} width={[34, 40, 26, 30, 36][i]} height="3" rx="1.5" fill="#999" />
+          <circle cx="111" cy={y + 8.5} r="3.2" strokeWidth="1"
+            style={i < 4 ? { fill: "var(--c-primary)", stroke: "var(--c-primary)" } : { fill: "none", stroke: "var(--c-on-surface-var)" }} />
         </g>
       ))}
+      <rect x="40" y={RING_Y - 17} width="80" height="34" rx="6" fill="none" stroke="#c7c7c7" strokeWidth="1.2" />
+      <circle cx={RING_X} cy={RING_Y} r="9" fill="none" stroke="#ebebeb" strokeWidth="3" />
+      <circle cx={RING_X} cy={RING_Y} r="9" fill="none" strokeWidth="3" strokeLinecap="round" style={{ stroke: "var(--c-primary)" }}
+        strokeDasharray={RING} strokeDashoffset={RING / 3} transform={`rotate(-90 ${RING_X} ${RING_Y})`} />
+      <text x={RING_X} y={RING_Y + 2} textAnchor="middle" className="f-b" fontSize="5.5" fill="#1a1a1a">4/6</text>
+      <rect x="72" y={RING_Y - 6} width="38" height="4" rx="2" fill="#c7c7c7" />
+      <rect x="72" y={RING_Y + 2} width="26" height="3" rx="1.5" fill="#ebebeb" />
       <line x1="31" y1="186" x2="129" y2="186" stroke="#ebebeb" strokeWidth="1" />
       {[43, 68, 92, 117].map((x, i) => (
         <rect key={x} x={x - 3.5} y="193" width="7" height="7" rx="2" fill={i === 0 ? "#1a1a1a" : "none"} stroke="#1a1a1a" strokeWidth="1" />
@@ -109,8 +117,8 @@ export function TapRingArt({ cover }: { cover: string }) {
 
 /**
  * The hidden recording: a finger presses the progress ring and keeps holding it. An arc around the ring fills over
- * 3 seconds and a dot under the phone fills each second; then a small "rec" mark shows the recording has started,
- * the finger lets go, and Bloom stays on screen (Nura never opens).
+ * 3 seconds and a dot under the phone fills each second; then the ring turns orange and a small "rec" mark shows the
+ * recording has started, the finger lets go, and Bloom stays on screen (Nura never opens).
  */
 export function HoldRingArt({ cover }: { cover: string }) {
   // Hold arc around the ring: radius 13, so its length is 2πr ≈ 81.7 (also in the hr-arc keyframes).
@@ -124,8 +132,10 @@ export function HoldRingArt({ cover }: { cover: string }) {
       <circle className="hr-arc" cx={RING_X} cy={RING_Y} r="13" fill="none" stroke="#1a1a1a" strokeWidth="1.5" strokeLinecap="round"
         strokeDasharray={ARC} strokeDashoffset="0" transform={`rotate(-90 ${RING_X} ${RING_Y})`} />
 
-      {/* The recording has started: a small rec mark at the top of the phone */}
+      {/* The recording has started: the ring turns orange (a "focus session") and a small rec mark shows at the top */}
       <g className="hr-rec" opacity="0">
+        <circle cx={RING_X} cy={RING_Y} r="9" fill="none" strokeWidth="3" strokeLinecap="round" style={{ stroke: "var(--c-cover-focus)" }}
+          strokeDasharray={RING} strokeDashoffset={RING / 3} transform={`rotate(-90 ${RING_X} ${RING_Y})`} />
         <circle cx="103" cy="18" r="2" fill="#1a1a1a" />
         <text x="107" y="20" className="f-s" fontSize="6" fill="#1a1a1a">rec</text>
       </g>

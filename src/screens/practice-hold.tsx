@@ -35,6 +35,8 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
   const exit = useRef(onExit);
   exit.current = onExit;
   const s = useRef({ holding: false, lastTouch: 0, done: false });
+  // After the hold the ring turns orange and the card shows a focus session here too, so people learn what it means.
+  const [held, setHeld] = useState(false);
 
   // One round: wait for a 3 s hold on the ring. Hints appear when nobody is touching it.
   useEffect(() => {
@@ -56,6 +58,7 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
     if (t.done) return;
     Object.assign(t, { done: true, holding: false });
     setTip(null);
+    setHeld(true);
     window.setTimeout(() => {
       if (round === 1) learned.current = true;
       setPhase(round === 1 ? "nice" : "done");
@@ -89,8 +92,8 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
       <>
         {strip}
         <PracticeEnd phase={phase} onNext={() => setPhase("next")}
-          onTry={() => { setRound(2); setPhase("play"); }} onExit={() => exit.current(true)}
-          nice="Holding the progress bar for 3 seconds starts a recording in secret. It is waiting for you the next time you open Nura."
+          onTry={() => { setHeld(false); setRound(2); setPhase("play"); }} onExit={() => exit.current(true)}
+          nice="Holding the progress bar for 3 seconds starts a recording in secret. The bar turns orange and shows a focus session, so you know it is recording."
           next={`This time it looks like the real thing: no tips. Hold the progress bar in ${cover} for 3 seconds.`}
           done={`Whenever you're in ${cover}, hold the progress bar for 3 seconds to record in secret. Stop it in Nura when you're safe.`} />
       </>
@@ -106,15 +109,17 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
   const overlay = (
     <>
       {pulse && (
-        <svg aria-hidden viewBox="0 0 88 88" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[88px] pointer-events-none">
-          <circle cx="44" cy="44" r="41" fill="none" stroke="#c7c7c7" strokeWidth="3" style={{ animation: "cue-pulse 1.2s ease-in-out infinite" }} />
+        // 8 px around the ring
+        <svg aria-hidden viewBox="0 0 80 80" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[80px] pointer-events-none">
+          <circle cx="40" cy="40" r="37" fill="none" stroke="#c7c7c7" strokeWidth="3" style={{ animation: "cue-pulse 1.2s ease-in-out infinite" }} />
         </svg>
       )}
-      {/* Tooltip under the ring, its arrow pointing up at it. Left-aligned to the ring: centred, it would run off the screen. */}
+      {/* Tooltip above the ring (the ring sits at the bottom of the screen), its arrow pointing down at it. Left-aligned
+          to the ring: centred, it would run off the screen. */}
       {shown && (
-        <span data-practice-tip role="status" className="absolute left-[-6px] top-[calc(100%+14px)] z-10 w-max max-w-[280px] pointer-events-none rounded-[10px] px-[12px] py-[7px] text-[13px] bg-[#1a1a1a] text-white f-s">
+        <span data-practice-tip role="status" className="absolute left-[-6px] bottom-[calc(100%+14px)] z-10 w-max max-w-[280px] pointer-events-none rounded-[10px] px-[12px] py-[7px] text-[13px] bg-[#1a1a1a] text-white f-s">
           {TIPS[shown]}
-          <span className="absolute left-[42px] -translate-x-1/2 bottom-full size-0 border-x-[6px] border-x-transparent border-b-[6px] border-b-[#1a1a1a]" />
+          <span className="absolute left-[38px] -translate-x-1/2 top-full size-0 border-x-[6px] border-x-transparent border-t-[6px] border-t-[#1a1a1a]" />
         </span>
       )}
     </>
@@ -125,7 +130,8 @@ export function HoldPractice({ cover, toast, onExit }: { cover: string; toast: (
       {strip}
       <div className="flex flex-1 flex-col min-h-0" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
         {/* A short press on the ring also fires a tap: that is handled as letting go too early, above. */}
-        <Bloom name={cover} toast={toast} onRingTap={() => {}} onRingHold={onRingHold} ringOverlay={overlay} />
+        <Bloom toast={toast} onRingTap={() => {}} onRingHold={onRingHold} ringOverlay={overlay}
+          focus={held ? { seconds: () => 0, running: true } : null} />
       </div>
     </>
   );

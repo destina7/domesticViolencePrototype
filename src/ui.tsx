@@ -30,7 +30,7 @@ export function StatusBar({ mic }: { mic?: boolean }) {
 
 /**
  * Back as an off-white pill with an outline, so it stands out from the screen behind it. Used on the practice screens
- * and the three "add to your record" flows. The colours come from the palette (the card colour and the outline colour);
+ * and the three "add an entry" flows. The colours come from the palette (the card colour and the outline colour);
  * the outline meets WCAG's 3:1 for controls against the background.
  */
 export function BackPill({ onClick }: { onClick: () => void }) {
@@ -78,6 +78,17 @@ export function Dock({ children }: { children: ReactNode }) {
     <div data-dock className="flex flex-col gap-[12px] shrink-0 px-[16px] pt-[8px] pb-[12px] w-full max-w-[560px] mx-auto">
       {children}
     </div>
+  );
+}
+
+/** Outlined text field with its label in a notch on the outline (Material 3, index.css). */
+export function Field({ label, value, onChange, type = "text", placeholder, maxLength }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder: string; maxLength?: number }) {
+  return (
+    <label data-t="field" className="border-[#1a1a1a] border-[1.5px] flex flex-col gap-[2px] justify-center min-h-[54px] px-[14px] py-[8px] rounded-[14px] w-full focus-within:shadow-[0_0_0_2px_#1a1a1a]">
+      <span className="f-m text-[10px] text-[#666] tracking-[0.6px] uppercase">{label}</span>
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} maxLength={maxLength}
+        className="f-r text-[14px] text-[#1a1a1a] placeholder:text-[#666] outline-none bg-transparent" />
+    </label>
   );
 }
 
@@ -197,7 +208,7 @@ export function CloudDone({ size = 84, empty }: { size?: number; empty?: boolean
 export const NAV_HEIGHT = 66;
 
 /** Tabs that use a real icon (Material Symbols name). Every other tab keeps the wireframe square for now. */
-const TAB_ICON: Record<string, string> = { Home: "home", Record: "list_alt", Resources: "volunteer_activism", Settings: "settings" };
+const TAB_ICON: Record<string, string> = { Home: "home", Saved: "list_alt", Resources: "volunteer_activism", Settings: "settings" };
 const HIDE_ICON = "exit_to_app";
 
 /** Bottom tab bar. When `onHide` is given a black "Hide" tab (quick exit) is added at the right.

@@ -32,9 +32,16 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   50% { opacity: 0.45; }
 }
 
+/* The voice note's bars: one smooth wave per loop (screens/capture.tsx sets the 1.4 s and each bar's delay) */
 @keyframes wave {
-  0%, 100% { transform: scaleY(0.45); }
-  50% { transform: scaleY(1); }
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.5); }
+}
+
+/* The cover app's New habit sheet slides up */
+@keyframes sheet-up {
+  from { transform: translateY(80px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 
 /* The "tap 3 times" illustration (TapRingArt in screens/illustrations.tsx). One 7 s loop:
@@ -131,7 +138,8 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
    --c-action-ink      outlined-button labels and field focus: the action colour where it sits on the background,
                        so it must read as text (for a pale action colour, like a peach, this is a dark tone)
    --c-error           the panic button (Call 112) only           --c-on-error
-   --c-inverse         snackbar and practice tooltips              --c-on-inverse */
+   --c-inverse         snackbar and practice tooltips              --c-on-inverse
+   --c-cover-focus     the cover app's ring during a "focus session" (a recording): orange, like the phone's own dot */
 
 [data-phone] {
   --c-bg: #F5F1EA;               /* Soft Oatmeal (background) */
@@ -155,6 +163,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-on-error: #FFFFFF;
   --c-inverse: #26343A;
   --c-on-inverse: #F5F1EA;
+  --c-cover-focus: #E8982E;
 }
 
 /* None: no colour. The greyscale look the prototype was first tested in, kept to compare against. */
@@ -191,7 +200,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-bg: #1C1C1E;               /* dark grey (background) */
   --c-surface: #2C2C2E;          /* a lighter grey (cards) */
   --c-container: #3A3A3C;
-  --c-container-high: #48484A;
+  --c-container-high: #58585B;   /* a step lighter, so tracks and switches still show on the cards */
   --c-on-surface: #F2F2F7;       /* near-white text */
   --c-on-surface-var: #AEAEB2;   /* light grey secondary text */
   --c-outline: #8E8E93;
@@ -200,7 +209,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-on-primary: #1C1C1E;
   --c-primary-container: #505053;
   --c-on-primary-container: #F2F2F7;
-  --c-highlight: #545457;        /* the lighter grey of the Calculator's top keys, for the cards that should pop */
+  --c-highlight: #444446;        /* a lighter grey for the cards that should pop: light enough to stand out, dark enough for orange text */
   --c-action: #FF9F0A;           /* bright orange (actions, like the Calculator's operator keys) */
   --c-on-action: #1C1C1E;
   --c-action-hover: #F09000;
@@ -209,12 +218,124 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   --c-on-error: #FFFFFF;
   --c-inverse: #E5E5EA;
   --c-on-inverse: #1C1C1E;
+  --c-cover-focus: #FF9F0A;
 }
 
-/* Experimental: the highlighted cards ("All safe and saved", the Record
-   summary, About us, the cover app message, What Nura stores) in the lighter grey, solid, so they stand out from the
-   darker cards. Their secondary text is a step lighter, so it still reads on the lighter grey (about 5:1). */
-[data-phone][data-scheme="experimental"] [data-t="card-strong"] { --c-on-surface-var: #D1D1D6; }
+/* C to F: schemes taken from services for survivors of abuse, back to compare against (they were removed after the
+   colour research and restored for review). Values marked "site" were
+   measured on that service's homepage (Nov 2026); the rest are shades derived from them for roles the site does not
+   show (hover steps, outlines, a darker tone where a pale colour has to read as text or a progress mark). */
+
+/* C · Chayn (chayn.co): warm cream, peach and sage, soft peach buttons with dark text, red only for leaving. */
+[data-phone][data-scheme="chayn"] {
+  --c-bg: #FFFAF2;               /* site: cream background */
+  --c-surface: #FFFFFF;          /* site */
+  --c-container: #FFEAE1;        /* site: peach blocks */
+  --c-container-high: #FCDED2;   /* site */
+  --c-on-surface: #333333;       /* site: text */
+  --c-on-surface-var: #5E554F;
+  --c-outline: #9A8C84;
+  --c-outline-var: #F0E0D6;
+  --c-primary: #4F7350;          /* a deeper tone of the site's sage, for progress and checks */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #D5E4D2; /* site: sage */
+  --c-on-primary-container: #2E4A2F;
+  --c-highlight: #D5E4D2;        /* site: sage */
+  --c-action: #FFBFA4;           /* site: peach button */
+  --c-on-action: #16100D;        /* site: dark text on it */
+  --c-action-hover: #FFAE8C;
+  --c-action-ink: #16100D;       /* site: links */
+  --c-error: #E0213F;            /* the site's "Leave this site" red #F0244D, a touch darker so white text on it passes contrast */
+  --c-on-error: #FFFFFF;
+  --c-inverse: #333333;
+  --c-on-inverse: #FFFAF2;
+}
+
+/* D · Bloom by Chayn (bloom.chayn.co): blush background, raspberry brand, apricot buttons. */
+[data-phone][data-scheme="bloom"] {
+  --c-bg: #FAF1F2;               /* site: blush background */
+  --c-surface: #FFFCFA;          /* site */
+  --c-container: #F6E4E6;
+  --c-container-high: #F0D6D9;
+  --c-on-surface: #000000;       /* site: text */
+  --c-on-surface-var: #424242;   /* site: secondary text */
+  --c-outline: #9C8789;
+  --c-outline-var: #EBD7D9;
+  --c-primary: #EA0050;          /* site: raspberry brand */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #FFEAE1; /* site: peach */
+  --c-on-primary-container: #8A1C3A;
+  --c-highlight: #FFEAE1;        /* site: peach */
+  --c-action: #FF976A;           /* site: apricot button */
+  --c-on-action: #000000;
+  --c-action-hover: #FF864F;
+  --c-action-ink: #B03A0C;
+  --c-error: #EA0050;            /* site: "Leave this site" (the same raspberry as the brand) */
+  --c-on-error: #FFFFFF;
+  --c-inverse: #424242;
+  --c-on-inverse: #FAF1F2;
+}
+
+/* E · Veilig Thuis (veiligthuis.nl): warm greys, navy buttons, lilac and light blue accents. */
+[data-phone][data-scheme="veiligthuis"] {
+  --c-bg: #FCFBFA;               /* site */
+  --c-surface: #FFFFFF;          /* site */
+  --c-container: #F0EBE7;        /* site: warm grey */
+  --c-container-high: #E5DED8;
+  --c-on-surface: #1C1C1C;       /* site: text */
+  --c-on-surface-var: #565B68;
+  --c-outline: #8A8F9C;
+  --c-outline-var: #E3DDD8;
+  --c-primary: #7E62B8;          /* a deeper tone of the site's lilac, for progress and checks */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #E4DBF4; /* a light tint of the site's lilac */
+  --c-on-primary-container: #3E2E6B;
+  --c-highlight: #D1E7FB;        /* site: light blue */
+  --c-action: #2E3A59;           /* site: navy button */
+  --c-on-action: #FFFFFF;
+  --c-action-hover: #232D46;
+  --c-action-ink: #2E3A59;       /* site */
+  --c-error: #DD2140;            /* site: "Sluit website" */
+  --c-on-error: #FFFFFF;
+  --c-inverse: #2E3A59;          /* site */
+  --c-on-inverse: #FFFFFF;
+}
+
+/* F · Refuge (refuge.org.uk): deep aubergine text, magenta buttons, blush and pink backgrounds. */
+[data-phone][data-scheme="refuge"] {
+  --c-bg: #FEF6FA;               /* site: blush */
+  --c-surface: #FFFFFF;          /* site */
+  --c-container: #FCE6EF;
+  --c-container-high: #F9D5E3;
+  --c-on-surface: #241A3D;       /* site: aubergine text */
+  --c-on-surface-var: #5B5170;
+  --c-outline: #8E8399;
+  --c-outline-var: #F2DAE5;
+  --c-primary: #241A3D;          /* site: aubergine */
+  --c-on-primary: #FFFFFF;
+  --c-primary-container: #FBB5C8; /* site: pink */
+  --c-on-primary-container: #241A3D;
+  --c-highlight: #FCE1EB;
+  --c-action: #DE2185;           /* site: magenta button */
+  --c-on-action: #FFFFFF;
+  --c-action-hover: #C21A73;
+  --c-action-ink: #B0176A;
+  --c-error: #B3123E;            /* the site has no red; a deep red, so Call 112 still stands apart from magenta */
+  --c-on-error: #FFFFFF;
+  --c-inverse: #241A3D;          /* site */
+  --c-on-inverse: #FFFFFF;
+}
+
+/* Experimental: the highlighted cards ("All safe and saved", the Saved summary, About us, the cover app message, What
+   Nura stores, Allow recording, the cover app's ring card) and a picked row (the cover app in setup) in the lighter grey
+   with orange text, like the Calculator's keys. The main text is bold, to tell it from the subtext in the same orange.
+   The orange is about 4.7:1 on this grey; on a lighter grey it would drop under 4.5:1. */
+[data-phone][data-scheme="experimental"] :is([data-t="card-strong"], [data-summary], [data-cover-summary], [data-t="row"].border-\[\#1a1a1a\]:not([data-open])) {
+  --c-on-surface: #FF9F0A; --c-on-surface-var: #FF9F0A;
+  color: var(--c-on-surface);   /* for text without a colour class of its own, which would inherit the white from the phone */
+}
+[data-phone][data-scheme="experimental"] :is([data-t="card-strong"], [data-summary], [data-cover-summary], [data-t="row"].border-\[\#1a1a1a\]:not([data-open])) .f-s { font-weight: 700; }
+[data-phone][data-ds="m3"][data-scheme="experimental"] [data-summary] [data-cloud] { color: #FF9F0A; }
 [data-phone][data-ds="m3"][data-scheme="experimental"] [data-summary] { background: var(--c-highlight); }
 /* Experimental: switched-on switches in orange with a white knob (like iOS's switches), and the Saved chips as a grey
    pill with orange text. The chip's grey is the darker one: orange on the lighter grey is too faint for small text
@@ -420,11 +541,11 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
 [data-phone][data-ds="m3"][data-nav="glass"] {
   --nav-room: 94px;   /* the nav (64 px) + its 12 px gap to the bottom + 18 px air above it */
   /* The glass, used by the pill and by a separate Hide button */
-  /* The glass: tinted, not frosted. The light brand green at 40% over a slight blur of what is behind it (green for
-     the 60-30-10 rule, chosen in testing over an off-white tint), a faint sheen at the top, a thin highlight along the
-     edges where light would catch curved glass, and a soft shadow underneath. */
+  /* The glass: clear, not tinted or frosted (the secondary-tint version was dropped). A light off-white at 50% over a
+     slight blur of what is behind it, so only the selected tab's lens carries the secondary colour; a faint sheen at the
+     top, a thin highlight along the edges where light would catch curved glass, and a soft shadow underneath. */
   --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.06)),
-    color-mix(in srgb, var(--c-primary-container) 40%, transparent);
+    color-mix(in srgb, var(--c-surface) 50%, transparent);
   /* Edges: only a hairline catches the light (brighter at the top, fainter at the bottom). No wide inner glow: over a
      plain background that stacked into a thick white frame. */
   --glass-border: 1px solid rgba(255, 255, 255, 0.3);
@@ -432,18 +553,12 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
     0 10px 28px rgba(20, 20, 20, 0.14), 0 1px 4px rgba(20, 20, 20, 0.08),   /* lifted off the screen */
     inset 0 1px 0 rgba(255, 255, 255, 0.6),                                  /* the light catching the top edge */
     inset 0 -1px 0 rgba(255, 255, 255, 0.15);                               /* and, fainter, the bottom edge */
-  --glass-blur: blur(4px) saturate(1.4);   /* tinted, not frosted: only a hint of blur, so what scrolls behind stays readable; no brightening */
+  --glass-blur: blur(4px) saturate(1.4);   /* not frosted: only a hint of blur, so what scrolls behind stays readable; no brightening */
   /* B · Experimental (dark): the light rim and sheen are made for a light app; on dark they drew a bright outline, so
      they are toned down to a faint edge. */
   &[data-scheme="experimental"] {
     --glass-border: 1px solid rgba(255, 255, 255, 0.10);
     --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  }
-  /* Nav bar tint A (hidden menu): clear glass, a light off-white instead of the secondary colour, so only the selected
-     tab's lens carries it. The sheen, edges, shadow and blur stay the same. */
-  &[data-nav-tint="plain"] {
-    --glass-bg: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.06)),
-      color-mix(in srgb, var(--c-surface) 50%, transparent);
   }
 
   & > nav { position: absolute; left: 10px; right: 10px; bottom: 12px; width: auto; z-index: 20; background: transparent; }
@@ -522,7 +637,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
 [data-phone][data-ds="m3"] [data-fail-icon] { color: var(--c-on-primary-container) !important; }
 
 /* data-group: one card with its rows inside (an inset grouped list, like iOS Settings and the Material 3 list in a card).
-   Home's Recent, each event on Record, each kind of help on Resources, each section on Settings. The rows lose their own card; a thin divider between them starts at the text, not the
+   Home's Recent, each group on Saved, Allow recording, each kind of help on Resources, each section on Settings. The rows lose their own card; a thin divider between them starts at the text, not the
    icon, and stops at the row's padding on the right. The group clips the rows' hover tint to its rounded corners. */
 [data-phone][data-ds="m3"] [data-group] {
   gap: 0; background: var(--c-surface); border: 1.5px solid var(--c-outline-var); border-radius: 12px; overflow: hidden; flex-shrink: 0;
@@ -533,7 +648,7 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
   content: ""; position: absolute; top: 0; left: 50px; right: 14px; height: 1px; background: var(--c-outline-var);
 }
 
-/* Record filter: Material 3 filter chips. Off = an outline, on = the soft brand tint (like the active tab), so blue stays
+/* Saved filter: Material 3 filter chips. Off = an outline, on = the soft brand tint (like the active tab), so blue stays
    for actions: only "Show all" is blue. */
 [data-phone][data-ds="m3"] [data-filter-chip] { background: var(--c-surface); border: 1px solid var(--c-outline); color: var(--c-on-surface); }
 [data-phone][data-ds="m3"] [data-filter-chip][data-on] { background: var(--c-primary-container); border-color: var(--c-primary); color: var(--c-on-primary-container); }
@@ -541,3 +656,19 @@ body { font-family: "Inter:Regular", sans-serif; color: #1a1a1a; background: #ff
 [data-phone][data-ds="m3"] [data-filter-date] { border-color: var(--c-outline); color: var(--c-on-surface); }
 [data-phone][data-scheme="experimental"] [data-filter-date] { color-scheme: dark; }
 [data-phone][data-ds="m3"] [data-filter-clear] { color: var(--c-action-ink); }
+
+/* ---------- The cover app (Bloom) ----------
+   Close to the teammate's Figma design, in Nura's colours: a card per habit, the ring card pinned at the bottom (light
+   green, like the summary card on Home), and the cover app's own tabs as a solid pill under it. */
+[data-phone] [data-cover-card] { background: var(--c-surface); border-color: var(--c-outline-var); transition: background-color 150ms; }
+[data-phone] [data-cover-card]:active { background: var(--c-container); }
+[data-phone] [data-cover-summary] {
+  background: color-mix(in srgb, var(--c-highlight) 60%, var(--c-surface)); border-color: var(--c-outline-var);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+[data-phone][data-scheme="experimental"] [data-cover-summary] { background: var(--c-highlight); }
+[data-phone] [data-cover-tabs] {
+  background: var(--c-surface); border-color: var(--c-outline-var);
+  box-shadow: 0 10px 28px rgba(20, 20, 20, 0.14), 0 1px 4px rgba(20, 20, 20, 0.08);
+}
+[data-phone][data-scheme="experimental"] [data-cover-tabs] { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3); }

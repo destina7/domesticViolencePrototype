@@ -3,12 +3,13 @@ import type { MouseEvent, ReactNode } from "react";
 import { INCIDENTS, TODAY } from "../data";
 import type { Entry, FilterDesign } from "../data";
 
-/** event: null = all events, "none" = entries without an event, otherwise the event's name. from/to: for "choose" only. */
+/** event: null = every group, "none" = entries without a group, otherwise the group's name (its place and date).
+ *  On screen it is a "place": the words "event" and "incident" confused people in testing. from/to: for "choose" only. */
 export type RecordFilter = { date: "any" | "7" | "30" | "choose"; from: string; to: string; event: string | null };
 export const NO_FILTER: RecordFilter = { date: "any", from: "", to: "", event: null };
 
 const DATES: [RecordFilter["date"], string][] = [["any", "Any date"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["choose", "Choose dates"]];
-const EVENTS: [string | null, string][] = [[null, "All events"], ...INCIDENTS.map((i): [string, string] => [i.name, i.chip]), ["none", "Not grouped yet"]];
+const EVENTS: [string | null, string][] = [[null, "All"], ...INCIDENTS.map((i): [string, string] => [i.name, i.chip]), ["none", "Other entries"]];
 
 const daysAgo = (n: number) => {
   const d = new Date(`${TODAY}T00:00:00Z`);
@@ -70,7 +71,7 @@ function DateChoices({ f, set, after }: Props & { after?: () => void }) {
 
 function EventChoices({ f, set, after }: Props & { after?: () => void }) {
   return (
-    <div role="group" aria-label="Event" className="flex flex-wrap gap-[8px]">
+    <div role="group" aria-label="Place" className="flex flex-wrap gap-[8px]">
       {EVENTS.map(([v, l]) => (
         <FilterChip key={l} on={f.event === v} aria-pressed={f.event === v} onClick={() => { set({ ...f, event: v }); after?.(); }}>{l}</FilterChip>
       ))}
@@ -84,9 +85,9 @@ const Panel = ({ children }: { children: ReactNode }) => (
 );
 
 const dateLabel = (f: RecordFilter) => (!dateOn(f) ? "Date" : f.date === "choose" ? "Chosen dates" : DATES.find(([v]) => v === f.date)![1]);
-const eventLabel = (f: RecordFilter) => (f.event === null ? "Event" : EVENTS.find(([v]) => v === f.event)![1]);
+const eventLabel = (f: RecordFilter) => (f.event === null ? "Place" : EVENTS.find(([v]) => v === f.event)![1]);
 
-/** A · Two buttons, Date and Event. Each opens its own choices under it and closes again after a pick. */
+/** A · Two buttons, Date and Place. Each opens its own choices under it and closes again after a pick. */
 function TwoButtons(p: Props) {
   const [open, setOpen] = useState<"date" | "event" | null>(null);
   const chip = (k: "date" | "event", label: string, on: boolean) => (
@@ -116,21 +117,21 @@ function OneButton(p: Props) {
       {open && (
         <Panel>
           <div className="flex flex-col gap-[8px]"><p className="f-s text-[13px]">Date</p><DateChoices {...p} /></div>
-          <div className="flex flex-col gap-[8px]"><p className="f-s text-[13px]">Event</p><EventChoices {...p} /></div>
+          <div className="flex flex-col gap-[8px]"><p className="f-s text-[13px]">Place</p><EventChoices {...p} /></div>
         </Panel>
       )}
     </>
   );
 }
 
-/** C · The events themselves as a row that scrolls sideways, one tap each, with a calendar button in front for the date. */
+/** C · The groups themselves (place and date) as a row that scrolls sideways, one tap each, with a calendar button in front for the date. */
 function EventRow(p: Props) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <div className="flex gap-[8px] shrink-0 -mr-[16px]">
         <FilterChip on={dateOn(p.f)} aria-expanded={open} aria-label={`Date: ${dateOn(p.f) ? dateLabel(p.f) : "any"}`} onClick={() => setOpen(!open)}><Icon name="calendar_month" size={20} /></FilterChip>
-        <div role="group" aria-label="Event" className="flex gap-[8px] overflow-x-auto no-scrollbar pr-[16px]">
+        <div role="group" aria-label="Place" className="flex gap-[8px] overflow-x-auto no-scrollbar pr-[16px]">
           {EVENTS.map(([v, l]) => (
             <FilterChip key={l} on={p.f.event === v} aria-pressed={p.f.event === v} onClick={(e) => { p.set({ ...p.f, event: v }); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest" }); }}>{l}</FilterChip>
           ))}

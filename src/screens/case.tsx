@@ -6,14 +6,14 @@ import { EntryRow } from "./home";
 import { FilterBar, matches } from "./record-filter";
 import type { RecordFilter } from "./record-filter";
 
-/** Case tab before anything is added (option B · Preview, which won the user test): the summary card and faint
+/** Saved tab before anything is added (option B · Preview, which won the user test): the summary card and faint
  *  empty rows show where entries will go, so the tab explains itself. */
 function CaseEmpty({ onAdd }: { onAdd: () => void }) {
   return (
     <>
-      <TopBar title="Your record" />
+      <TopBar title="What you've saved" />
       <Body>
-        {/* The same card as on the full Record screen. The cloud has no tick yet: nothing is saved. It gets the tick with
+        {/* The same card as on the full Saved screen. The cloud has no tick yet: nothing is saved. It gets the tick with
             the first entry. */}
         <div data-t="card-strong" data-summary className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[14px] rounded-[16px] shrink-0">
           <CloudDone size={36} empty />
@@ -44,7 +44,8 @@ export function Case({ entries, open, onAdd, design, filter, setFilter }: {
   design: FilterDesign; filter: RecordFilter; setFilter: (f: RecordFilter) => void;
 }) {
   if (entries.length === 0) return <CaseEmpty onAdd={onAdd} />;
-  // Grouped by incident in order of first appearance; entries without an incident go last.
+  // Grouped by incident in order of first appearance; entries without one ("Other entries") go last. A group has no name
+  // on screen, only its place and date: "event" and "incident" both confused people in testing.
   const groups: [string | null, Entry[]][] = [];
   const shown = entries.filter((e) => matches(e, filter));
   shown.forEach((e) => {
@@ -52,30 +53,30 @@ export function Case({ entries, open, onAdd, design, filter, setFilter }: {
     if (g) g[1].push(e); else groups.push([e.incident, [e]]);
   });
   groups.sort((a, b) => Number(a[0] === null) - Number(b[0] === null));
-  // Shown to people as "events": the word "incident" was unclear in both test rounds.
-  const events = new Set(entries.map((e) => e.incident).filter(Boolean)).size;
+  const n = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
   return (
     <>
-      <TopBar title="Your record" />
+      {/* "What you've saved", not "Your record": Record is also something you do, next to "Record your voice". */}
+      <TopBar title="What you've saved" />
       <Body>
         {/* The same cloud as Home and Saved: the record is saved online, so deleting the app does not delete it. */}
         {/* Laid out like the card on Home: a title and two lines */}
         <div data-t="card-strong" data-summary className="border-[#1a1a1a] border-[1.5px] flex gap-[12px] items-center p-[14px] rounded-[16px] shrink-0">
           <CloudDone size={36} />
           <div className="flex flex-col gap-[2px]">
-            <p className="f-s text-[15px]">{entries.length} {entries.length === 1 ? "entry" : "entries"} · {events} {events === 1 ? "event" : "events"}</p>
+            <p className="f-s text-[15px]">{n}</p>
             <p className="f-r text-[12px] text-[#1a1a1a]">Safely saved online, not on this phone</p>
-            <p className="f-r text-[12px] text-[#666]">{entries.length} {entries.length === 1 ? "entry" : "entries"} · since 1 Oct</p>
+            <p className="f-r text-[12px] text-[#666]">Since 1 Oct</p>
           </div>
         </div>
         <FilterBar design={design} shown={shown.length} total={entries.length} f={filter} set={setFilter} />
         {groups.map(([name, list]) => (
           <div key={name ?? "none"} className="flex flex-col gap-[10px]">
             <div className="flex items-baseline justify-between">
-              <p className="f-s text-[12px]">{name ?? "Not grouped yet"}</p>
+              <p className="f-s text-[12px]">{name ?? "Other entries"}</p>
               <p className="f-r text-[11px] text-[#666]">{list.length} {list.length === 1 ? "entry" : "entries"}</p>
             </div>
-            {/* data-group: each event is one card with its entries as rows inside (index.css) */}
+            {/* data-group: each group is one card with its entries as rows inside (index.css) */}
             <div data-group className="flex flex-col gap-[10px]">
               {list.map((e) => <EntryRow key={e.id} e={e} lead onClick={() => open(e.id)} />)}
             </div>
@@ -145,11 +146,11 @@ export function EntryDetail({ entry, onBack }: { entry: Entry; onBack: () => voi
   return (
     <>
       {/* The Back pill, like the other screens below a tab: more contrast than a bare arrow */}
-      <TopBar title="Your record" onBack={onBack} pill />
+      <TopBar title="What you've saved" onBack={onBack} pill />
       <Body>
         <div className="flex gap-[8px] items-center flex-wrap">
           <Chip>Saved</Chip>
-          <p className="f-r text-[12px] text-[#666]">{entry.incident ?? "Not grouped yet"} · {entrySub(entry)}</p>
+          <p className="f-r text-[12px] text-[#666]">{entry.incident ? `${entry.incident} · ` : ""}{entrySub(entry)}</p>
         </div>
         {entry.kind === "Voice note" && (
           <>
